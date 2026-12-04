@@ -4,5 +4,6 @@
   "files": {
     "includes": ["**", "!**/dist", "!**/.next", "!**/coverage", "!**/.turbo", "!docs/openapi"]
   },
+  "css": { "parser": { "tailwindDirectives": true } },
   "overrides": [{ "includes": ["supabase/**/*.sql"], "linter": { "enabled": false } }]
 }

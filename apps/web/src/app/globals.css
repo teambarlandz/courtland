@@ -1,0 +1,3 @@
+/* apps/web globals — Tailwind v4 + shared design tokens (docs/03 §3.2, docs/15). */
+@import "tailwindcss";
+@import "@courtland/ui/tokens.css";

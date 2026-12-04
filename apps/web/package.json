@@ -11,15 +11,21 @@
     "lint": "biome check ."
   },
   "dependencies": {
+    "@courtland/api-client": "workspace:*",
+    "@courtland/types": "workspace:*",
     "@courtland/ui": "workspace:*",
+    "@courtland/utils": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "catalog:",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
     "typescript": "catalog:"
   }
 }
