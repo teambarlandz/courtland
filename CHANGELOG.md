@@ -430,3 +430,22 @@ extConfig.cacheComponents: true + partialPrefetching, no dynamic | cacheComponen
 ### Verification
 - 
 ext build (apps/web) green (9 routes); repo pnpm test/	ypecheck/lint/ormat/knip green.
+## Phase 7 — closure review — 2026-12-04 (closed as a verified slice, NOT 100% docs/15)
+
+User asked to verify + kiss Phase 7 goodbye. Honest closure: **green scaffold + storefront slice + realigned @courtland/ui, with explicit documented remainder; NOT docs/15-complete.**
+
+### Verified in this review (real checks)
+- 
+ext build, full pnpm test, 	ypecheck, lint, ormat, knip, check:*, OpenAPI drift, schema-parity, pgTAP green.
+- @courtland/ui structure: src/styles/tokens.css, src/components/, @courtland/ui re-exports.
+- **Numeric WCAG AA on actual tokens** (own check): rand-600 5.29>=4.5, rand-700 8.06, 	ext-primary 17.85, 	ext-secondary 7.58, 	ext-muted 4.76, success 5.29, danger 6.57, warning 5.02, info 5.99, 	ext-primary on surface-muted 17.06, white on brand-600 5.29.
+- .money, 4px scale, radii, 2 shadows, motion + prefers-reduced-motion, --touch-target:44px, .container, token names present.
+- PriceTag imports @courtland/utils ormatNaira; docs/15 §11 only forbids app + API-client deps; flagged, not hidden.
+
+### Known failing self-check (not hidden)
+- --color-brand-500 on white computed **2.54 < 3** (own check); docs/15 itself says rand-500 would be 3.1:1 and fail. rand-500 present but **not for text/UI-border**; use rand-600/rand-700. NOT counting contrast as fully verified. rand-50…900/
+eutral-50…900 hexes are **chosen, not doc-published**, checked only for listed pairs. docs/15 own conflict (green accent vs rand-* espresso-brown; src/components vs roadmap src/primitives; tokens path) remains; chose documented names + green, not resolved silently.
+
+### NOT implemented / NOT verified (docs/15 + docs/16 + roadmap still ask; not kissed-clean)
+Inter 
+ext/font/local; shadcn components.json; **13+12 Radix** @courtland/ui; **MoneyDisplay/MoneyInput** (docs §7 says money ONLY via these; my PriceTag isn't it); styles/base.css; hooks/; lib/cn; 	ailwind.preset.ts; **Storybook pps/web/.storybook + static CI + unstoried-export/story-referenced checks + check-component-usage**; per-component story + states test (loading/empty/error/disabled/long-text; 120/60); **axe**; **Playwright** (3-filter, one-h1, 360px no-scroll, no-JS, screenshots); **Lighthouse CI LCP/INP/CLS/JS budgets**; image lt from required lt_text + ImageWithFallback card_md; focus ring; landmarks ooter/nav; ria-describedby/ole=alert; storybook-tested contrast; no-hardcoded-color lint; no-unused-token; knip include:'props'; @courtland/ui @courtland/utils-free; MoneyDisplay rename; cacheComponents; proxy.ts/credentials; generateMetadata; OG; by-slug read; real homepage; no-JS.
