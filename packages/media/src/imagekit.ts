@@ -3,7 +3,7 @@
 // upload facts, but signing (which needs the private key) lives in the API.
 
 export const IMAGEKIT_URL_ENDPOINT = "https://api.imagekit.io/v1";
-export const IMAGEKIT_DELIVERY_BASE = "https://ik.imagekit.io";
+export const IMAGEKIT_DELIVERY_BASE = "https://ik.imagekit.net";
 
 export const IMAGEKIT_RESOURCE_TYPES = ["image", "video", "raw"] as const;
 export type ImageKitResourceType = (typeof IMAGEKIT_RESOURCE_TYPES)[number];

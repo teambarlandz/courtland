@@ -296,3 +296,29 @@ active contract, upload-size refusal before signature, cover uniqueness, unpubli
 - Live ImageKit account, named transformations, provider webhook receiver and orphan-cleanup provider hookup:
   operational steps against a real ImageKit account, not code. Pending Postgres-backed test suites
   (packages/db pgTAP, scratch-DB integration tests).
+
+## Phase 5 follow-up — Delivery URL base typo — 2026-12-04
+
+**Roadmap said:** Delivery URLs move to the ImageKit CDN root (https://ik.imagekit.net/<publicKey>/<publicId>/<transform>).
+
+**Did:** fixed a one-character-class typo from the ImageKit port: `IMAGEKIT_DELIVERY_BASE` in
+`packages/media/src/imagekit.ts` shipped as `https://ik.imagekit.io` instead of the documented
+`https://ik.imagekit.net`. The final full `pnpm test` run caught it (media transforms: expected
+`ik.imagekit.net` URLs, received `ik.imagekit.io`); corrected the constant; every delivery consumer
+now agrees with tests, docs and OpenAPI examples.
+
+### Deviations from the plan, with reasons
+
+| # | Roadmap/docs said | Repository did | Why |
+|---|---|---|---|
+| 1 | Delivery URLs at `https://ik.imagekit.net/<publicKey>/<publicId>/<transform>` | Constant read `https://ik.imagekit.io` | Transcription typo in the port commit; caught by the Phase 5 test suite on the final full run and corrected. No API-shape change; docs were already right. |
+
+### Exit criteria evidence
+
+- Full `pnpm test` green after the fix (media transforms 8/8, api-client 6/6, api 69/69, types 13/13,
+  db 283/283, utils, logger).
+- typecheck, lint, build, format, knip, check:drift, check:env, check:media all green.
+
+### Not done (deferred, with reasons)
+
+- none this session.
