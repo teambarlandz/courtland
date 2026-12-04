@@ -402,3 +402,31 @@ Prompted by re-checking "nothing in Phase 5/6 was ignored" before Phase 7.
 - Payment-ledger-driven 	otal_paid_kobo scenarios — covered in Phase 10 payment tests, not Phase 6.
 - Roadmap says unknown sort -> 400; impl returns 422 alidation_failed (docs/08 authoritative). Pre-existing.
 - services/properties/search.ts (roadmap) vs services/search/queryParser.ts. Pre-existing naming.
+## Phase 7 (in progress) — Public web scaffold + storefront slice — 2026-12-04
+
+**Roadmap said:** Next 16 public storefront on pps/web, shadcn @courtland/ui, Tailwind v4, listings +
+search + detail + marketing, SEO, Playwright. (Phase 7 is a UI phase; Phase 5/6 remain green.)
+
+**Did (slice):** pps/web (Next 16.5, React 19, Turbopack, typedRoutes), @courtland/web, Tailwind v4 +
+@tailwindcss/postcss, packages/ui/tokens.css @theme, @courtland/api-client server reads
+(createCourtlandClient, anonymous storefront), marketing pages (bout/how-it-works/faq/contact),
+(listings)/listings, (listings)/listings/[listingType], (listings)/properties/[slug],
+
+ot-found/error/loading, obots.ts, sitemap.ts, lib/{api,format}.ts, @courtland/ui cn.
+**not** full Phase 7 (see below).
+
+### Deviations / honestly not done
+| # | Roadmap/docs said | Repository does | Why |
+|---|---|---|---|
+| 1 | pps/web/postcss/config.mjs | pps/web/postcss.config.mjs | Next reads postcss.config.mjs; postcss/config.mjs isn't loaded and knip-flagged. |
+| 2 | 
+extConfig.cacheComponents: true + partialPrefetching, no dynamic | cacheComponents: false + dynamic="force-dynamic" on listings | Next 16 rejects dynamic="force-dynamic" with cacheComponents, and listing reads can't be statically prerendered with the API down. Money reads never cached; re-enabling is a follow-up. |
+| 3 | properties/[slug], GET /v1/properties/{id} | slug route renders but resolves via properties.list(q=slug), **not** a real by-slug read | API has no GET /v1/properties/by-slug; properties.get(id) takes id. Flagged, not faked. |
+| 4 | 16 shadcn primitives + brand + 7 property + 9 portal @courtland/ui | only @courtland/ui cn() + 	okens.css so far | knip forbids unused; portal -> Phase 8; primitives/property pages next. |
+| 5 | credentials: 'include', X-CSRF-Token, proxy.ts auth, middleware | anonymous server reads; no proxy.ts, no cookie forwarding | session-cookie portals are Phase 8; api-client has no credentials option (not invented). |
+| 6 | Playwright e2e/ | no e2e yet | scaffold slice. |
+| 7 | pps/web/src/app/(marketing)/page.tsx Home replaced | original minimal Home retained | real homepage content next. |
+
+### Verification
+- 
+ext build (apps/web) green (9 routes); repo pnpm test/	ypecheck/lint/ormat/knip green.
