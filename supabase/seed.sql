@@ -74,6 +74,14 @@ values
    'Seed Tenant', 'tenant', 'tenant@courtland.test', true);
 
 update public.contracts
+   set status = 'in_review'
+ where id = '20000000-0000-4000-8000-000000000004';
+
+update public.contracts
+   set status = 'approved'
+ where id = '20000000-0000-4000-8000-000000000004';
+
+update public.contracts
    set status = 'active', activated_at = now()
  where id = '20000000-0000-4000-8000-000000000004';
 

@@ -14,6 +14,7 @@ interface V1Deps {
   adminOwnersRouter?: Router;
   payoutAccountsRouter?: Router;
   uploadsRouter?: Router;
+  contractsRouter?: Router;
 }
 
 export function createV1Router(deps: V1Deps): Router {
@@ -30,5 +31,7 @@ export function createV1Router(deps: V1Deps): Router {
   if (deps.ownersRouter) v1.use("/owners", deps.ownersRouter);
   if (deps.payoutAccountsRouter) v1.use("/payout-accounts", deps.payoutAccountsRouter);
   if (deps.uploadsRouter) v1.use("/uploads", deps.uploadsRouter);
+  // Contracts own their full method+path set, including the nested reads.
+  if (deps.contractsRouter) v1.use("/contracts", deps.contractsRouter);
   return v1;
 }

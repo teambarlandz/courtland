@@ -1,4 +1,4 @@
--- invariants.test.sql
+﻿-- invariants.test.sql
 -- Database invariants I1-I23 from docs/04-domain-model.md section 5.
 -- Deviations (recorded, not tested as failures):
 --   I18 documents.supersedes_document_id -> not tested (trigger path addition pending).
@@ -59,11 +59,11 @@ values
    'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000002',
    'active', date '2026-01-01', date '2027-12-31', 50000000, 50000000,
    50000000, 12),
-  -- Draft lease on U2, used by I6 and I15
+  -- Approved lease on U2, used by I6 and I15
   ('a0000000-0000-4000-8000-000000000042', 'lease',
    'a0000000-0000-4000-8000-000000000022', 'a0000000-0000-4000-8000-000000000032',
    'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000002',
-   'draft', date '2026-01-01', date '2027-12-31', 50000000, 50000000,
+   'approved', date '2026-01-01', date '2027-12-31', 50000000, 50000000,
    50000000, 12);
 
 -- I7 fixture: one primary party on the draft lease (party_role has no 'payer' value)
@@ -71,7 +71,7 @@ insert into public.contract_parties (contract_id, user_id, party_name, party_rol
 values ('a0000000-0000-4000-8000-000000000042', 'a0000000-0000-4000-8000-000000000002',
         'Tenant', 'buyer', true);
 
--- I8/I9 fixture: schedule seq 1 on the draft lease
+-- I8/I9 fixture: schedule seq 1 on the lease
 insert into public.contract_schedule (contract_id, seq, kind, due_date, amount_kobo)
 values ('a0000000-0000-4000-8000-000000000042', 1, 'rent', date '2026-02-01', 50000);
 

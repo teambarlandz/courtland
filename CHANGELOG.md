@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 > **What this file is.** The roadmap (`docs/roadmap.md`) is the *plan*: what each phase should
 > contain. This file is the *record*: what was actually built, where reality forced a deviation
@@ -322,3 +322,60 @@ now agrees with tests, docs and OpenAPI examples.
 ### Not done (deferred, with reasons)
 
 - none this session.
+
+## Phase 6 — Contracts and billing — 2026-12-04
+
+**Roadmap said:** a schedule that can be generated, a balance computed, a 9-state machine enforced in
+both API and database; contract CRUD + parties + schedule + lifecycle endpoints; billing engine,
+late fees, balances, escalation (10% cap under the Rent Control Act 2023), renewals.
+
+**Did:** implemented the Phase 6 API surface on the schema already shipped in Phases 1–3.
+
+### Contracts
+- `apps/api/src/services/contracts/service.ts` + `store.ts`: create lease / sale, patch terms, parties
+  (at most one primary; no user on both sides; parties only while draft/in_review), schedule read,
+  append-only events, lifecycle.
+- Endpoints exactly as `docs/08-api-design.md` § Contracts and `docs/openapi/courtland.json`:
+  `GET/POST /v1/contracts`, `GET/PATCH /v1/contracts/{id}`,
+  `POST /v1/contracts/{id}/activate|suspend|terminate|renew`, `GET/POST /v1/contracts/{id}/parties`,
+  `GET /v1/contracts/{id}/schedule`, `GET /v1/contracts/{id}/events`. Permissions `contract_*`.
+- Reads scoped to own (primary payer / owner / party) or `contract_read_any`. Writes re-check the
+  permission; **no extra HTTP routes added**.
+- **submit / approve** are implemented at the service layer (the DB and types require
+  `draft->in_review->approved->active`, docs/09 §2.1) but are **not** exposed as HTTP endpoints,
+  because docs/08 does not list them — nothing invented outside the API contract.
+- Suspend requires a reason; terminate requires a reason and (matching
+  `contracts_terminated_owes_nothing`) a settled balance. Activate requires `approved`.
+- `POST /renew` creates a successor `draft` copying terms + parties, appends events, marks the
+  predecessor `renewed`. Escalation itself is capped by `services/billing/escalation.ts`; **no
+  `/renewal-preview` HTTP route** (not in docs/08) — the preview math ships as
+  `services/billing/renewals.ts`.
+
+### Billing (`apps/api/src/services/billing/`, all pure and unit-tested)
+- `engine.ts`: `generateLeaseSchedule`, `generateSaleSchedule`. 12-month annual rent of ₦5,000,000
+  -> 12 rows summing exactly 50,000,000 kobo, contiguous seq; February leap/non-leap; deposit +
+  service_charge + agreement_fee; sale outright / deposit+balance / instalments. `label` maps to
+  `contract_schedule.notes` (no label column; docs/09 §4.1 name drift noted).
+- `lateFees.ts`: flat kobo / percent basis-points late fee after `grace_days`; `deriveScheduleStatus`.
+- `balances.ts`: invoice totals `billed/paid/outstanding/overdue` over schedule rows; waived skipped.
+- `escalation.ts`: 10% hard cap (`business_rule_violation` naming the Act); floor kobo.
+- `renewals.ts`: renewal preview (capped rent, pro-rata credit, net first payment) + quote tolerance.
+
+### Database
+- New migration `20260101002500_contract_transition_trigger.sql`: `private.assert_contract_transition()`
+  + `contracts_assert_transition` trigger enforcing the same 9-state machine at the DB
+  (raises `check_violation` `assert_contract_transition`); API returns 409, not 500.
+- `supabase/seed.sql` contract seed now walks `draft -> in_review -> approved -> active` legally.
+
+### Deviations from the plan, with reasons
+| # | Roadmap/docs said | Repository does | Why |
+|---|---|---|---|
+| 1 | `routes/{contracts,admin/contracts,tenant,buyer}.ts`, `contracts/{lease,sale,parties,schedule,lifecycle}.ts` | one permission-scoped `routes/contracts.ts`; `contracts/service.ts` + `store.ts` | docs/08 exposes a single `/v1/contracts` surface; splitting routers would duplicate paths, and knip forbids unused modules. Service-level `submit`/`approve`/`createSale` cover what the listed modules would. |
+| 2 | `docs/09` §4.1 `contract_schedule.label` | `label` stored in `contract_schedule.notes` | schema (05 §7.3) has no `label` column; not worth a migration. |
+| 3 | `docs/09` §4.1 `scheduled/due/written_off` statuses | `schedule_status` enum has `pending/partial/paid/waived/overdue`; `deriveScheduleStatus` maps to it | DB enum is authoritative; `overdue` derives at read time. |
+| 4 | renewal marks predecessor `renewed` on successor activation (§7) | predecessor marked `renewed` at `POST /renew` | no successor-activation link endpoint exists in docs/08; §2 says `renewed` is terminal on the old row. |
+
+### Exit-criteria evidence
+- New tests: `apps/api/test/billing/test.ts` (9), `apps/api/test/contracts/test.ts` (6).
+- Full `pnpm test`, `typecheck`, `lint`, `build`, `format`, `knip`, `check:*`, OpenAPI drift green.
+- `supabase db reset` + pgTAP `contract_rls.test.sql` + schema-parity green with the new trigger.

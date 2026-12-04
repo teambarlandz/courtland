@@ -12,10 +12,13 @@ import { createAdminPropertyRoutes } from "./routes/admin/properties.ts";
 import { createAdminUnitRoutes } from "./routes/admin/units.ts";
 import { wireAdminUsersRoutes } from "./routes/admin/users.ts";
 import { wireAuthRoutes } from "./routes/auth.ts";
+import { createContractRoutes } from "./routes/contracts.ts";
 import { createV1Router } from "./routes/index.ts";
 import { createOwnerRoutes, createPayoutAccountRoutes } from "./routes/owners.ts";
 import { createPublicRoutes } from "./routes/public.ts";
 import { createUploadRoutes } from "./routes/uploads.ts";
+import { createContractService } from "./services/contracts/service.ts";
+import { postgresContractStore } from "./services/contracts/store.ts";
 import {
   createPayoutAccountService,
   postgresPayoutAccountStore,
@@ -40,6 +43,7 @@ const properties = createPropertyService({
 });
 const payouts = createPayoutAccountService(postgresPayoutAccountStore(db));
 const unitStore = postgresUnitStore(db);
+const contracts = createContractService({ store: postgresContractStore(db) });
 const imagekit = imagekitSettings(env);
 const corsOrigins = env.CORS_ORIGINS.split(",")
   .map((origin) => origin.trim())
@@ -66,6 +70,7 @@ const app = createApp({
     adminOwnersRouter: createAdminOwnerRoutes({ verifier, owners }),
     payoutAccountsRouter: createPayoutAccountRoutes({ verifier, owners, payouts }),
     uploadsRouter: createUploadRoutes({ verifier, properties, imagekit }),
+    contractsRouter: createContractRoutes({ verifier, contracts }),
   }),
 });
 
