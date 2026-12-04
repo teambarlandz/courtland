@@ -379,3 +379,26 @@ late fees, balances, escalation (10% cap under the Rent Control Act 2023), renew
 - New tests: `apps/api/test/billing/test.ts` (9), `apps/api/test/contracts/test.ts` (6).
 - Full `pnpm test`, `typecheck`, `lint`, `build`, `format`, `knip`, `check:*`, OpenAPI drift green.
 - `supabase db reset` + pgTAP `contract_rls.test.sql` + schema-parity green with the new trigger.
+## Phase 6/5 backfill — audit fixes — 2026-12-04
+
+Prompted by re-checking "nothing in Phase 5/6 was ignored" before Phase 7.
+
+### Added
+- **GET/POST/DELETE /v1/saved-searches** (Phase 5 + docs/08 + OpenAPI, saved_search_manage), which was in
+  the API contract and savedSearches table but had no route. pps/api/src/routes/savedSearches.ts +
+  services/searches/savedSearch.ts (Drizzle + memory). No change to docs/openapi (already listed).
+- **contract_events actor IP + user agent** (docs/09 §2): 	ransition(..., context); lifecycle routes pass
+  eq.ip + User-Agent into metadata. No schema change (metadata jsonb). Append-only already enforced.
+- **pgTAP contract_balances** (supabase/tests/contract_balances.test.sql, +4 tests → 287 total): the
+  contract_balances view matches a hand-computed balance for 7 schedule rows incl. a partial payment and a
+  penalty late-fee row; schedule_outstanding_kobo=225, 	otal_paid_kobo, outstanding_kobo,
+  oldest_overdue_date.
+- New tests: pps/api/test/savedSearches/test.ts (+2).
+
+### Still honestly deferred (not Phase 5/6, not backfilled)
+- Termination settlement + refund computation (docs/09 §8) — belongs with payments (Phase 10); terminate
+  requires a settled balance.
+- /v1/admin/filter-views (docs/08 + OpenAPI + types; no route) — roadmap places it in **Phase 9**.
+- Payment-ledger-driven 	otal_paid_kobo scenarios — covered in Phase 10 payment tests, not Phase 6.
+- Roadmap says unknown sort -> 400; impl returns 422 alidation_failed (docs/08 authoritative). Pre-existing.
+- services/properties/search.ts (roadmap) vs services/search/queryParser.ts. Pre-existing naming.

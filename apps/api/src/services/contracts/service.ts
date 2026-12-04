@@ -29,6 +29,11 @@ import type {
   ScheduleRecord,
 } from "./store.ts";
 
+export interface ContractEventContext {
+  ip?: string;
+  userAgent?: string;
+}
+
 export type ContractAction = "submit" | "approve" | "activate" | "suspend" | "terminate" | "renew";
 
 interface ContractServiceDeps {
@@ -51,6 +56,7 @@ export interface ContractService {
     action: ContractAction,
     actor: ReqAuth,
     reason?: string,
+    context?: ContractEventContext,
   ): Promise<{ id: string; status: string }>;
 }
 
@@ -359,7 +365,7 @@ export function createContractService(deps: ContractServiceDeps): ContractServic
       return deps.store.listEvents(id);
     },
 
-    async transition(id, action, actor, reason) {
+    async transition(id, action, actor, reason, context) {
       const record = await editable(
         id,
         actor,
@@ -464,7 +470,10 @@ export function createContractService(deps: ContractServiceDeps): ContractServic
         actorId: actor.userId,
         actorRole: actor.roles[0] ?? "staff",
         note: reason ?? null,
-        metadata: successorId ? { successorContractId: successorId } : {},
+        metadata: {
+          ...(successorId ? { successorContractId: successorId } : {}),
+          ...(context ?? {}),
+        },
       });
       return { id: updated.id, status: updated.status };
     },

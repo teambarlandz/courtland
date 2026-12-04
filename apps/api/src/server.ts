@@ -1,4 +1,4 @@
-// src/server.ts — listen, graceful shutdown, Sentry preload (docs/roadmap § Phase 3).
+﻿// src/server.ts — listen, graceful shutdown, Sentry preload (docs/roadmap § Phase 3).
 import { createClient as createDbClient } from "@courtland/db";
 import { createLogger } from "@courtland/logger";
 import { createApp } from "./app.ts";
@@ -16,6 +16,7 @@ import { createContractRoutes } from "./routes/contracts.ts";
 import { createV1Router } from "./routes/index.ts";
 import { createOwnerRoutes, createPayoutAccountRoutes } from "./routes/owners.ts";
 import { createPublicRoutes } from "./routes/public.ts";
+import { createSavedSearchRoutes } from "./routes/savedSearches.ts";
 import { createUploadRoutes } from "./routes/uploads.ts";
 import { createContractService } from "./services/contracts/service.ts";
 import { postgresContractStore } from "./services/contracts/store.ts";
@@ -28,6 +29,7 @@ import { postgresMediaStore } from "./services/properties/media.ts";
 import { postgresPropertyStore } from "./services/properties/queries.ts";
 import { createPropertyService } from "./services/properties/service.ts";
 import { postgresUnitStore } from "./services/properties/units.ts";
+import { postgresSavedSearchStore } from "./services/searches/savedSearch.ts";
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL, env: env.NODE_ENV, version: env.GIT_SHA });
@@ -71,6 +73,7 @@ const app = createApp({
     payoutAccountsRouter: createPayoutAccountRoutes({ verifier, owners, payouts }),
     uploadsRouter: createUploadRoutes({ verifier, properties, imagekit }),
     contractsRouter: createContractRoutes({ verifier, contracts }),
+    savedSearchesRouter: createSavedSearchRoutes({ verifier, store: postgresSavedSearchStore(db) }),
   }),
 });
 

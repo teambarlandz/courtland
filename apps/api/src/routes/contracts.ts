@@ -1,4 +1,4 @@
-// routes/contracts.ts — the contract API surface in docs/08 § Contracts.
+﻿// routes/contracts.ts — the contract API surface in docs/08 § Contracts.
 // Reads are scoped in the service (own party/owner or contract_read_any);
 // middleware only checks that the caller has one of the contract permissions.
 import { ContractPartyCreate, LeaseCreate, LifecycleAction } from "@courtland/types";
@@ -102,6 +102,7 @@ export function createContractRoutes(deps: ContractRouteDeps) {
             action,
             currentAuth(req),
             LifecycleAction.parse(req.body).reason,
+            { ip: req.ip, userAgent: req.headers["user-agent"] },
           );
           res.status(201).json({ data });
         } catch (error) {
