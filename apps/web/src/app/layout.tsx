@@ -1,3 +1,4 @@
+import { Logo } from "@courtland/ui";
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -9,7 +10,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <header>
+          <Logo />
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

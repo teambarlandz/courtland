@@ -2,8 +2,8 @@
 // listProperties(); invalid filters -> 400 page, not a silent empty list
 // (docs/roadmap Phase 7). Reads run per-request; money is never cached.
 import type { PropertyListing } from "@courtland/types";
+import { PriceTag, PropertyCard } from "@courtland/ui";
 import { api } from "@/lib/api";
-import { priceLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -51,11 +51,12 @@ export default async function Listings({
       <ul>
         {listings.map((property) => (
           <li key={property.id}>
-            <a href={`/properties/${property.slug}`}>
-              <h2>{property.title}</h2>
-              <p>{priceLabel(property.priceKobo, property.priceCadence)}</p>
-              <p>{[property.city, property.state].filter(Boolean).join(", ")}</p>
-            </a>
+            <PropertyCard
+              href={`/properties/${property.slug}`}
+              title={property.title}
+              location={[property.city, property.state].filter(Boolean).join(", ")}
+              price={<PriceTag kobo={property.priceKobo} cadence={property.priceCadence} />}
+            />
           </li>
         ))}
       </ul>

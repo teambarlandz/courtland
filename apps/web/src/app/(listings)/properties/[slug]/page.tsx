@@ -2,6 +2,7 @@
 // takes a property *id* (docs/08 GET /v1/properties/{id}); slug-route resolution
 // needs a by-slug read or a list filter, flagged for Phase 7 polish. Renders a
 // shell when the API is unavailable.
+import { Gallery } from "@courtland/ui";
 import { api } from "@/lib/api";
 import { priceLabel } from "@/lib/format";
 
@@ -24,6 +25,7 @@ export default async function PropertyDetail({ params }: { params: Promise<{ slu
     <main>
       <h1>{title}</h1>
       {price ? <p>{price}</p> : null}
+      <Gallery images={[]} />
     </main>
   );
 }
