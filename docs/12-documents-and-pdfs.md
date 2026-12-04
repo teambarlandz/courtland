@@ -31,16 +31,16 @@ and a payout run for one would both be dead code.
 
 ## 2. Storage
 
-Cloudinary for bytes, Postgres for metadata. Never a database blob, never a filesystem path.
+ImageKit for bytes, Postgres for metadata. Never a database blob, never a filesystem path.
 
 | Item | Where | Why |
 |---|---|---|
-| PDF bytes | Cloudinary, `resource_type: 'raw'`, `folder: 'courtland/documents/{yyyy}/{mm}'` | Offloads the API, survives redeploys, has signed URLs |
-| Image bytes | Cloudinary, `resource_type: 'image'`, `folder: 'courtland/media/{yyyy}/{mm}'` | Transformation pipeline for thumbnails |
+| PDF bytes | ImageKit, `resource_type: 'raw'`, `folder: 'courtland/documents/{yyyy}/{mm}'` | Offloads the API, survives redeploys, has signed URLs |
+| Image bytes | ImageKit, `resource_type: 'image'`, `folder: 'courtland/media/{yyyy}/{mm}'` | Transformation pipeline for thumbnails |
 | Metadata | `documents` table | Queryable, RLS-protected, auditable |
 | Access log | `document_access_log` | Who read what, when |
 
-Why Cloudinary rather than Supabase Storage: signed URLs with a short expiry, image transformations for
+Why ImageKit rather than Supabase Storage: signed URLs with a short expiry, image transformations for
 the gallery, and it does not compete with the database for resources on a small Supabase plan.
 
 Why not Postgres: a 2 MB PDF in a `bytea` column makes every `select *` on `documents` load megabytes, and
@@ -76,12 +76,12 @@ GET /v1/documents/{id}/download
 1. SELECT ... FROM documents WHERE id = $1
    -- RLS applies. If the row is not visible, this returns zero rows and the API returns 404.
 2. If visibility = 'private', require document_read_any and write an audit row.
-3. Generate a Cloudinary signed URL, 5-minute expiry, response-content-disposition attachment.
+3. Generate a ImageKit signed URL, 5-minute expiry, response-content-disposition attachment.
 4. INSERT INTO document_access_log (document_id, user_id, ip, user_agent, reason)
 5. Return { url, expiresAt }
 ```
 
-The API never proxies the bytes. A signed URL means the download goes Cloudinary → browser directly, so a
+The API never proxies the bytes. A signed URL means the download goes ImageKit → browser directly, so a
 2 MB PDF does not consume an API instance, and an expired URL is worthless.
 
 The `reason` parameter is required when a staff member downloads a `visibility = 'private'` document. It
@@ -95,7 +95,7 @@ goes in the audit log and is what makes an access log worth keeping.
 3. inngest 'generate-document' runs:
      a. step 'load'       read the document row and its source data through RLS-free service reads
      b. step 'render'     handlebars → PDFKit → Buffer, in memory
-     c. step 'upload'     Cloudinary upload, `resource_type: 'raw'`
+     c. step 'upload'     ImageKit upload, `resource_type: 'raw'`
      d. step 'persist'    write storage_public_id, byte_size, checksum_sha256, page_count; status = 'generated'
      e. step 'release'    if visibility allows, status = 'released'
 4. 'release-document' handles the case where a document was generated as private and later released.
@@ -237,7 +237,7 @@ photograph solves.
 2. Both parties receive the document in their portal and a signed-in link by SMS.
 3. Each party signs on paper, or in the portal on a canvas if they choose to.
 4. Upload: the signed PDF or a photo of each page.
-   → Cloudinary, folder 'courtland/signatures/{contractId}'
+   → ImageKit, folder 'courtland/signatures/{contractId}'
    → documents row, kind = 'signature', status = 'signed'
    → contract_parties.signature_document_id set, signed_at set
 5. Staff marks the contract 'executed' once all required parties have signed.
@@ -316,9 +316,9 @@ released, which is why `status` and `released_at` are separate fields.
 |---|---|
 | Template missing or invalid | Job fails, retries twice, then alerts. The document row stays `draft`. The contract is not blocked: a contract can be `approved` with a failed document, and the UI says so. |
 | Font fails to load | Job fails. Rendered output without a font is worse than no output. |
-| Cloudinary upload fails | Job retries. `media-orphan-cleanup` catches assets uploaded without a row. |
+| ImageKit upload fails | Job retries. `media-orphan-cleanup` catches assets uploaded without a row. |
 | Signed upload is not a PDF | Rejected at upload with a 422. The client re-photographs. |
-| A PDF has a virus or malformed structure | Not scanned in v1. Sources are the parties themselves and Cloudinary's own scan. Recorded as a known gap in [`19-security.md`](./19-security.md). |
+| A PDF has a virus or malformed structure | Not scanned in v1. Sources are the parties themselves and ImageKit's own scan. Recorded as a known gap in [`19-security.md`](./19-security.md). |
 | Template change breaks rendering in production | Versioned templates mean the deployed version is the tested version. A deploy that removes a template fails `tooling/scripts/check-template-usage.mjs` in CI. |
 | Generation exceeds the job timeout | 120-second step timeout; PDFKit on a 12-page document takes seconds, so a timeout means a real problem and should alert. |
 
@@ -330,11 +330,11 @@ released, which is why `status` and `released_at` are separate fields.
 | Every template has a fixture test | Renders with sample data in CI; a template that throws fails the build |
 | Every `documents.kind` has a template | Same test |
 | No unused partial | Knip on `packages/pdf/templates/**/*.handlebars` partial usage |
-| No orphan Cloudinary asset | `media-orphan-cleanup` plus a nightly count in the reconciliation report |
+| No orphan ImageKit asset | `media-orphan-cleanup` plus a nightly count in the reconciliation report |
 
 ## 9. Related documents
 
-- Cloudinary upload and transformations: [`14-media-and-storage.md`](./14-media-and-storage.md)
+- ImageKit upload and transformations: [`14-media-and-storage.md`](./14-media-and-storage.md)
 - Notification of a generated document: [`13-notifications.md`](./13-notifications.md)
 - RLS for `documents`: [`07-authorization-and-rls.md`](./07-authorization-and-rls.md#46-documents)
 - The `generate-document` job: [`11-scheduling-and-jobs.md`](./11-scheduling-and-jobs.md)

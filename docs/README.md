@@ -58,7 +58,7 @@ If you are new to the project, read these six first. They are the spine; the res
 | [`11-scheduling-and-jobs.md`](./11-scheduling-and-jobs.md) | Cron schedules, Inngest workflows, event catalogue, idempotency rules. |
 | [`12-documents-and-pdfs.md`](./12-documents-and-pdfs.md) | Document lifecycle, secure delivery, PDF generation, release gates. |
 | [`13-notifications.md`](./13-notifications.md) | Notice matrix per event, channel strategy, templates, deliverability. |
-| [`14-media-and-storage.md`](./14-media-and-storage.md) | Cloudinary setup, listing images, authenticated documents, upload signing. |
+| [`14-media-and-storage.md`](./14-media-and-storage.md) | ImageKit setup, listing images, authenticated documents, upload signing. |
 
 ### Frontend
 

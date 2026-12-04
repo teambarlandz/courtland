@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 const EnvSchema = z
-  .strictObject({
+  .object({
     NODE_ENV: z.enum(["development", "test", "production"]),
     PORT: z.coerce.number().int().positive().default(4000),
     TZ: z.string().default("Africa/Lagos"),
@@ -25,10 +25,9 @@ const EnvSchema = z
     PAYSTACK_WEBHOOK_SECRET: z.string().min(1),
     PAYSTACK_PAYMENT_LAG_DAYS: z.coerce.number().int().min(0).default(3),
     PAYSTACK_SUBACCOUNT_PREFIX: z.string().default("courtland"),
-    CLOUDINARY_CLOUD_NAME: z.string().min(1),
-    CLOUDINARY_API_KEY: z.string().min(1),
-    CLOUDINARY_API_SECRET: z.string().min(1),
-    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1),
+    IMAGEKIT_URL_ENDPOINT: z.string().min(1),
+    IMAGEKIT_PRIVATE_KEY: z.string().min(1),
+    IMAGEKIT_PUBLIC_KEY: z.string().min(1),
     SMS_PROVIDER: z.enum(["mock", "termii", "msg", "twilio", "sendchamp"]).default("mock"),
     SMS_SENDER_ID: z.string().default("Courtland"),
     SMS_HOOK_SECRET: z.string().min(1),

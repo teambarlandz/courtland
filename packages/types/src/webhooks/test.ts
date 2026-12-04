@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CloudinaryNotification } from "./cloudinary.ts";
+import { ImageKitNotification } from "./imagekit.ts";
 import { PaystackWebhook } from "./paystack.ts";
 import { ResendWebhook } from "./resend.ts";
 
@@ -15,9 +15,9 @@ describe("webhooks", () => {
     const parsed = PaystackWebhook.parse({ event: "invoice.created", data: { id: 7 } });
     expect(parsed.event).toBe("invoice.created");
   });
-  it("parses a cloudinary notification loosely", () => {
+  it("parses an imagekit notification loosely", () => {
     expect(
-      CloudinaryNotification.parse({
+      ImageKitNotification.parse({
         notification_type: "eager",
         public_id: "a/b",
         extra_new_field: 1,

@@ -455,6 +455,41 @@
               "type": "number",
               "exclusiveMinimum": 0
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "-createdAt",
+                "priceKobo",
+                "-priceKobo",
+                "bedrooms",
+                "-bedrooms"
+              ]
+            }
           }
         ]
       },
@@ -646,6 +681,41 @@
             "schema": {
               "type": "number",
               "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "-createdAt",
+                "priceKobo",
+                "-priceKobo",
+                "bedrooms",
+                "-bedrooms"
+              ]
             }
           }
         ]
@@ -969,10 +1039,10 @@
       },
       "post": {
         "operationId": "addPropertyMedia",
-        "summary": "Attach a Cloudinary asset",
+        "summary": "Attach an ImageKit asset",
         "responses": {
           "201": {
-            "description": "Attach a Cloudinary asset",
+            "description": "Attach an ImageKit asset",
             "content": {
               "application/json": {
                 "schema": {
@@ -1013,13 +1083,15 @@
             }
           }
         }
-      },
+      }
+    },
+    "/v1/properties/{id}/media/{mediaId}": {
       "patch": {
         "operationId": "patchPropertyMedia",
-        "summary": "Edit media rows",
+        "summary": "Edit a media row",
         "responses": {
           "200": {
-            "description": "Edit media rows",
+            "description": "Edit a media row",
             "content": {
               "application/json": {
                 "schema": {
@@ -1048,6 +1120,16 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         ],
         "requestBody": {
@@ -1063,10 +1145,10 @@
       },
       "delete": {
         "operationId": "deletePropertyMedia",
-        "summary": "Remove media rows",
+        "summary": "Remove a media row",
         "responses": {
           "200": {
-            "description": "Remove media rows",
+            "description": "Remove a media row",
             "content": {
               "application/json": {
                 "schema": {
@@ -1088,6 +1170,16 @@
         "parameters": [
           {
             "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "mediaId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1148,6 +1240,43 @@
         }
       }
     },
+    "/v1/uploads/signature": {
+      "post": {
+        "operationId": "createUploadSignature",
+        "summary": "Sign a direct ImageKit upload",
+        "responses": {
+          "200": {
+            "description": "Sign a direct ImageKit upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/createUploadSignature37"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        },
+        "x-permission": "property_update_own",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createUploadSignature36"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/properties/{id}/units": {
       "get": {
         "operationId": "listUnits",
@@ -1158,7 +1287,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listUnits36"
+                  "$ref": "#/components/schemas/listUnits38"
                 }
               }
             }
@@ -1195,7 +1324,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createUnit38"
+                  "$ref": "#/components/schemas/createUnit40"
                 }
               }
             }
@@ -1227,7 +1356,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createUnit37"
+                "$ref": "#/components/schemas/createUnit39"
               }
             }
           }
@@ -1235,14 +1364,14 @@
       },
       "patch": {
         "operationId": "patchUnits",
-        "summary": "Edit units",
+        "summary": "Edit a unit",
         "responses": {
           "200": {
-            "description": "Edit units",
+            "description": "Edit a unit",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchUnits40"
+                  "$ref": "#/components/schemas/patchUnits42"
                 }
               }
             }
@@ -1256,7 +1385,7 @@
             }
           }
         },
-        "x-permission": "unit_create",
+        "x-permission": "unit_update_own",
         "parameters": [
           {
             "name": "id",
@@ -1274,7 +1403,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchUnits39"
+                "$ref": "#/components/schemas/patchUnits41"
               }
             }
           }
@@ -1289,7 +1418,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deleteUnits41"
+                  "$ref": "#/components/schemas/deleteUnits44"
                 }
               }
             }
@@ -1303,7 +1432,7 @@
             }
           }
         },
-        "x-permission": "unit_create",
+        "x-permission": "unit_update_own",
         "parameters": [
           {
             "name": "id",
@@ -1315,7 +1444,17 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/deleteUnits43"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/properties/{id}/land": {
@@ -1328,7 +1467,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getLandDetails42"
+                  "$ref": "#/components/schemas/getLandDetails45"
                 }
               }
             }
@@ -1365,7 +1504,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/putLandDetails44"
+                  "$ref": "#/components/schemas/putLandDetails47"
                 }
               }
             }
@@ -1397,7 +1536,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/putLandDetails43"
+                "$ref": "#/components/schemas/putLandDetails46"
               }
             }
           }
@@ -1414,7 +1553,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/requestViewing45"
+                  "$ref": "#/components/schemas/requestViewing48"
                 }
               }
             }
@@ -1453,7 +1592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listOwners46"
+                  "$ref": "#/components/schemas/listOwners49"
                 }
               }
             }
@@ -1467,7 +1606,23 @@
             }
           }
         },
-        "x-permission": "owner_read_any"
+        "x-permission": "owner_read_any",
+        "parameters": [
+          {
+            "name": "kycStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "not_started",
+                "pending",
+                "verified",
+                "rejected"
+              ]
+            }
+          }
+        ]
       },
       "post": {
         "operationId": "registerOwner",
@@ -1478,7 +1633,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/registerOwner48"
+                  "$ref": "#/components/schemas/registerOwner51"
                 }
               }
             }
@@ -1498,7 +1653,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/registerOwner47"
+                "$ref": "#/components/schemas/registerOwner50"
               }
             }
           }
@@ -1515,7 +1670,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getOwnOwner49"
+                  "$ref": "#/components/schemas/getOwnOwner52"
                 }
               }
             }
@@ -1542,7 +1697,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getOwner50"
+                  "$ref": "#/components/schemas/getOwner53"
                 }
               }
             }
@@ -1579,7 +1734,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchOwner52"
+                  "$ref": "#/components/schemas/patchOwner55"
                 }
               }
             }
@@ -1611,7 +1766,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchOwner51"
+                "$ref": "#/components/schemas/patchOwner54"
               }
             }
           }
@@ -1628,7 +1783,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/submitOwnerKyc53"
+                  "$ref": "#/components/schemas/submitOwnerKyc56"
                 }
               }
             }
@@ -1660,14 +1815,14 @@
     "/v1/owners/{id}/kyc/approve": {
       "post": {
         "operationId": "approveOwnerKyc",
-        "summary": "Approve KYC (staff)",
+        "summary": "Decide owner KYC (staff)",
         "responses": {
           "201": {
-            "description": "Approve KYC (staff)",
+            "description": "Decide owner KYC (staff)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/approveOwnerKyc54"
+                  "$ref": "#/components/schemas/approveOwnerKyc58"
                 }
               }
             }
@@ -1693,7 +1848,17 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approveOwnerKyc57"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/owners/{id}/documents": {
@@ -1706,7 +1871,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/uploadOwnerDocument56"
+                  "$ref": "#/components/schemas/uploadOwnerDocument60"
                 }
               }
             }
@@ -1747,7 +1912,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/uploadOwnerDocument55"
+                "$ref": "#/components/schemas/uploadOwnerDocument59"
               }
             }
           }
@@ -1762,7 +1927,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchOwnerDocument57"
+                  "$ref": "#/components/schemas/patchOwnerDocument61"
                 }
               }
             }
@@ -1799,7 +1964,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deleteOwnerDocument58"
+                  "$ref": "#/components/schemas/deleteOwnerDocument62"
                 }
               }
             }
@@ -1838,7 +2003,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createPayoutAccount60"
+                  "$ref": "#/components/schemas/createPayoutAccount64"
                 }
               }
             }
@@ -1858,7 +2023,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createPayoutAccount59"
+                "$ref": "#/components/schemas/createPayoutAccount63"
               }
             }
           }
@@ -1875,7 +2040,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchPayoutAccount61"
+                  "$ref": "#/components/schemas/patchPayoutAccount66"
                 }
               }
             }
@@ -1901,7 +2066,17 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/patchPayoutAccount65"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "operationId": "deletePayoutAccount",
@@ -1912,7 +2087,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deletePayoutAccount62"
+                  "$ref": "#/components/schemas/deletePayoutAccount67"
                 }
               }
             }
@@ -1951,7 +2126,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/verifyPayoutAccount63"
+                  "$ref": "#/components/schemas/verifyPayoutAccount68"
                 }
               }
             }
@@ -1990,7 +2165,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listContracts64"
+                  "$ref": "#/components/schemas/listContracts69"
                 }
               }
             }
@@ -2015,7 +2190,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createContract66"
+                  "$ref": "#/components/schemas/createContract71"
                 }
               }
             }
@@ -2035,7 +2210,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createContract65"
+                "$ref": "#/components/schemas/createContract70"
               }
             }
           }
@@ -2052,7 +2227,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getContract67"
+                  "$ref": "#/components/schemas/getContract72"
                 }
               }
             }
@@ -2089,7 +2264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchContract69"
+                  "$ref": "#/components/schemas/patchContract74"
                 }
               }
             }
@@ -2121,7 +2296,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchContract68"
+                "$ref": "#/components/schemas/patchContract73"
               }
             }
           }
@@ -2138,7 +2313,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/activateContract71"
+                  "$ref": "#/components/schemas/activateContract76"
                 }
               }
             }
@@ -2179,7 +2354,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/activateContract70"
+                "$ref": "#/components/schemas/activateContract75"
               }
             }
           }
@@ -2196,7 +2371,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/suspendContract73"
+                  "$ref": "#/components/schemas/suspendContract78"
                 }
               }
             }
@@ -2237,7 +2412,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/suspendContract72"
+                "$ref": "#/components/schemas/suspendContract77"
               }
             }
           }
@@ -2254,7 +2429,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/terminateContract75"
+                  "$ref": "#/components/schemas/terminateContract80"
                 }
               }
             }
@@ -2295,7 +2470,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/terminateContract74"
+                "$ref": "#/components/schemas/terminateContract79"
               }
             }
           }
@@ -2312,7 +2487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/renewContract77"
+                  "$ref": "#/components/schemas/renewContract82"
                 }
               }
             }
@@ -2353,7 +2528,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/renewContract76"
+                "$ref": "#/components/schemas/renewContract81"
               }
             }
           }
@@ -2370,7 +2545,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listContractParties78"
+                  "$ref": "#/components/schemas/listContractParties83"
                 }
               }
             }
@@ -2407,7 +2582,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/addContractParty80"
+                  "$ref": "#/components/schemas/addContractParty85"
                 }
               }
             }
@@ -2439,7 +2614,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/addContractParty79"
+                "$ref": "#/components/schemas/addContractParty84"
               }
             }
           }
@@ -2456,7 +2631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getContractSchedule81"
+                  "$ref": "#/components/schemas/getContractSchedule86"
                 }
               }
             }
@@ -2495,7 +2670,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getContractEvents82"
+                  "$ref": "#/components/schemas/getContractEvents87"
                 }
               }
             }
@@ -2534,7 +2709,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listContractPayments83"
+                  "$ref": "#/components/schemas/listContractPayments88"
                 }
               }
             }
@@ -2571,7 +2746,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createContractPayment85"
+                  "$ref": "#/components/schemas/createContractPayment90"
                 }
               }
             }
@@ -2612,7 +2787,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createContractPayment84"
+                "$ref": "#/components/schemas/createContractPayment89"
               }
             }
           }
@@ -2629,7 +2804,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listContractDocuments86"
+                  "$ref": "#/components/schemas/listContractDocuments91"
                 }
               }
             }
@@ -2666,7 +2841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/generateContractDocument88"
+                  "$ref": "#/components/schemas/generateContractDocument93"
                 }
               }
             }
@@ -2707,7 +2882,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/generateContractDocument87"
+                "$ref": "#/components/schemas/generateContractDocument92"
               }
             }
           }
@@ -2724,7 +2899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listContractDisputes89"
+                  "$ref": "#/components/schemas/listContractDisputes94"
                 }
               }
             }
@@ -2761,7 +2936,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/openContractDispute91"
+                  "$ref": "#/components/schemas/openContractDispute96"
                 }
               }
             }
@@ -2793,7 +2968,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/openContractDispute90"
+                "$ref": "#/components/schemas/openContractDispute95"
               }
             }
           }
@@ -2810,7 +2985,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listPayments92"
+                  "$ref": "#/components/schemas/listPayments97"
                 }
               }
             }
@@ -2837,7 +3012,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getPayment93"
+                  "$ref": "#/components/schemas/getPayment98"
                 }
               }
             }
@@ -2876,7 +3051,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getPaymentAllocations94"
+                  "$ref": "#/components/schemas/getPaymentAllocations99"
                 }
               }
             }
@@ -2915,7 +3090,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/verifyPayment95"
+                  "$ref": "#/components/schemas/verifyPayment100"
                 }
               }
             }
@@ -2963,7 +3138,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createPaymentIntent97"
+                  "$ref": "#/components/schemas/createPaymentIntent102"
                 }
               }
             }
@@ -2994,7 +3169,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createPaymentIntent96"
+                "$ref": "#/components/schemas/createPaymentIntent101"
               }
             }
           }
@@ -3011,7 +3186,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getPaymentIntent98"
+                  "$ref": "#/components/schemas/getPaymentIntent103"
                 }
               }
             }
@@ -3050,7 +3225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/refundPayment100"
+                  "$ref": "#/components/schemas/refundPayment105"
                 }
               }
             }
@@ -3091,7 +3266,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/refundPayment99"
+                "$ref": "#/components/schemas/refundPayment104"
               }
             }
           }
@@ -3108,7 +3283,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getReconciliation101"
+                  "$ref": "#/components/schemas/getReconciliation106"
                 }
               }
             }
@@ -3135,7 +3310,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getLedgerAccount102"
+                  "$ref": "#/components/schemas/getLedgerAccount107"
                 }
               }
             }
@@ -3174,7 +3349,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listPayouts103"
+                  "$ref": "#/components/schemas/listPayouts108"
                 }
               }
             }
@@ -3201,7 +3376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getPayout104"
+                  "$ref": "#/components/schemas/getPayout109"
                 }
               }
             }
@@ -3240,7 +3415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/runPayouts106"
+                  "$ref": "#/components/schemas/runPayouts111"
                 }
               }
             }
@@ -3271,7 +3446,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/runPayouts105"
+                "$ref": "#/components/schemas/runPayouts110"
               }
             }
           }
@@ -3288,7 +3463,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getPayoutRun107"
+                  "$ref": "#/components/schemas/getPayoutRun112"
                 }
               }
             }
@@ -3327,7 +3502,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/approvePayout108"
+                  "$ref": "#/components/schemas/approvePayout113"
                 }
               }
             }
@@ -3375,7 +3550,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/initiatePayout109"
+                  "$ref": "#/components/schemas/initiatePayout114"
                 }
               }
             }
@@ -3423,7 +3598,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listTickets110"
+                  "$ref": "#/components/schemas/listTickets115"
                 }
               }
             }
@@ -3448,7 +3623,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createTicket112"
+                  "$ref": "#/components/schemas/createTicket117"
                 }
               }
             }
@@ -3468,7 +3643,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createTicket111"
+                "$ref": "#/components/schemas/createTicket116"
               }
             }
           }
@@ -3485,7 +3660,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getTicket113"
+                  "$ref": "#/components/schemas/getTicket118"
                 }
               }
             }
@@ -3522,7 +3697,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchTicket115"
+                  "$ref": "#/components/schemas/patchTicket120"
                 }
               }
             }
@@ -3554,7 +3729,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchTicket114"
+                "$ref": "#/components/schemas/patchTicket119"
               }
             }
           }
@@ -3571,7 +3746,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/addTicketUpdate117"
+                  "$ref": "#/components/schemas/addTicketUpdate122"
                 }
               }
             }
@@ -3603,7 +3778,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/addTicketUpdate116"
+                "$ref": "#/components/schemas/addTicketUpdate121"
               }
             }
           }
@@ -3620,7 +3795,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/quoteTicket119"
+                  "$ref": "#/components/schemas/quoteTicket124"
                 }
               }
             }
@@ -3652,7 +3827,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/quoteTicket118"
+                "$ref": "#/components/schemas/quoteTicket123"
               }
             }
           }
@@ -3669,7 +3844,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/approveTicketCost120"
+                  "$ref": "#/components/schemas/approveTicketCost125"
                 }
               }
             }
@@ -3708,7 +3883,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/resolveTicket122"
+                  "$ref": "#/components/schemas/resolveTicket127"
                 }
               }
             }
@@ -3740,7 +3915,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/resolveTicket121"
+                "$ref": "#/components/schemas/resolveTicket126"
               }
             }
           }
@@ -3757,7 +3932,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getDocument123"
+                  "$ref": "#/components/schemas/getDocument128"
                 }
               }
             }
@@ -3796,7 +3971,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/downloadDocument124"
+                  "$ref": "#/components/schemas/downloadDocument129"
                 }
               }
             }
@@ -3835,7 +4010,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/releaseDocument126"
+                  "$ref": "#/components/schemas/releaseDocument131"
                 }
               }
             }
@@ -3876,7 +4051,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/releaseDocument125"
+                "$ref": "#/components/schemas/releaseDocument130"
               }
             }
           }
@@ -3893,7 +4068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listNotices127"
+                  "$ref": "#/components/schemas/listNotices132"
                 }
               }
             }
@@ -3918,7 +4093,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/composeNotice129"
+                  "$ref": "#/components/schemas/composeNotice134"
                 }
               }
             }
@@ -3938,7 +4113,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/composeNotice128"
+                "$ref": "#/components/schemas/composeNotice133"
               }
             }
           }
@@ -3955,7 +4130,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listDisputes130"
+                  "$ref": "#/components/schemas/listDisputes135"
                 }
               }
             }
@@ -3980,7 +4155,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createDispute132"
+                  "$ref": "#/components/schemas/createDispute137"
                 }
               }
             }
@@ -4000,7 +4175,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createDispute131"
+                "$ref": "#/components/schemas/createDispute136"
               }
             }
           }
@@ -4017,7 +4192,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getDispute133"
+                  "$ref": "#/components/schemas/getDispute138"
                 }
               }
             }
@@ -4054,7 +4229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchDispute135"
+                  "$ref": "#/components/schemas/patchDispute140"
                 }
               }
             }
@@ -4086,7 +4261,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchDispute134"
+                "$ref": "#/components/schemas/patchDispute139"
               }
             }
           }
@@ -4103,7 +4278,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listSavedSearches136"
+                  "$ref": "#/components/schemas/listSavedSearches141"
                 }
               }
             }
@@ -4128,7 +4303,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createSavedSearch138"
+                  "$ref": "#/components/schemas/createSavedSearch143"
                 }
               }
             }
@@ -4148,7 +4323,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createSavedSearch137"
+                "$ref": "#/components/schemas/createSavedSearch142"
               }
             }
           }
@@ -4163,7 +4338,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deleteSavedSearches140"
+                  "$ref": "#/components/schemas/deleteSavedSearches145"
                 }
               }
             }
@@ -4183,7 +4358,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/deleteSavedSearches139"
+                "$ref": "#/components/schemas/deleteSavedSearches144"
               }
             }
           }
@@ -4200,7 +4375,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listFilterViews141"
+                  "$ref": "#/components/schemas/listFilterViews146"
                 }
               }
             }
@@ -4225,7 +4400,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/createFilterView143"
+                  "$ref": "#/components/schemas/createFilterView148"
                 }
               }
             }
@@ -4245,7 +4420,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/createFilterView142"
+                "$ref": "#/components/schemas/createFilterView147"
               }
             }
           }
@@ -4262,7 +4437,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/getDashboard144"
+                  "$ref": "#/components/schemas/getDashboard149"
                 }
               }
             }
@@ -4289,7 +4464,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listAudit145"
+                  "$ref": "#/components/schemas/listAudit150"
                 }
               }
             }
@@ -4316,7 +4491,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/listAdminUsers146"
+                  "$ref": "#/components/schemas/listAdminUsers151"
                 }
               }
             }
@@ -4343,7 +4518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/patchAdminUserRoles148"
+                  "$ref": "#/components/schemas/patchAdminUserRoles153"
                 }
               }
             }
@@ -4375,7 +4550,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/patchAdminUserRoles147"
+                "$ref": "#/components/schemas/patchAdminUserRoles152"
               }
             }
           }
@@ -4392,7 +4567,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inviteAdminUser150"
+                  "$ref": "#/components/schemas/inviteAdminUser155"
                 }
               }
             }
@@ -4412,7 +4587,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/inviteAdminUser149"
+                "$ref": "#/components/schemas/inviteAdminUser154"
               }
             }
           }
@@ -4429,7 +4604,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/suspendAdminUser151"
+                  "$ref": "#/components/schemas/suspendAdminUser156"
                 }
               }
             }
@@ -4468,7 +4643,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/health152"
+                  "$ref": "#/components/schemas/health157"
                 }
               }
             }
@@ -4494,7 +4669,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ready153"
+                  "$ref": "#/components/schemas/ready158"
                 }
               }
             }
@@ -4520,7 +4695,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/smsOutboundHook154"
+                  "$ref": "#/components/schemas/smsOutboundHook159"
                 }
               }
             }
@@ -4546,7 +4721,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/paystackWebhook156"
+                  "$ref": "#/components/schemas/paystackWebhook161"
                 }
               }
             }
@@ -4565,7 +4740,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/paystackWebhook155"
+                "$ref": "#/components/schemas/paystackWebhook160"
               }
             }
           }
@@ -4582,7 +4757,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/resendEvents158"
+                  "$ref": "#/components/schemas/resendEvents163"
                 }
               }
             }
@@ -4601,7 +4776,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/resendEvents157"
+                "$ref": "#/components/schemas/resendEvents162"
               }
             }
           }
@@ -4618,7 +4793,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/enqueueJob160"
+                  "$ref": "#/components/schemas/enqueueJob165"
                 }
               }
             }
@@ -4647,7 +4822,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/enqueueJob159"
+                "$ref": "#/components/schemas/enqueueJob164"
               }
             }
           }
@@ -4664,7 +4839,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/queueDepth161"
+                  "$ref": "#/components/schemas/queueDepth166"
                 }
               }
             }
@@ -4690,7 +4865,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/metrics162"
+                  "$ref": "#/components/schemas/metrics167"
                 }
               }
             }
@@ -4741,6 +4916,7 @@
               "idempotency_key_reused",
               "idempotency_in_progress",
               "rate_limited",
+              "payload_too_large",
               "business_rule_violation",
               "payment_required",
               "provider_error",
@@ -6637,48 +6813,148 @@
       "submitProperty24": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "published",
+                  "let_agreed",
+                  "under_offer",
+                  "sold",
+                  "withdrawn",
+                  "archived"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
       "withdrawProperty25": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "published",
+                  "let_agreed",
+                  "under_offer",
+                  "sold",
+                  "withdrawn",
+                  "archived"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
       "publishProperty26": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "published",
+                  "let_agreed",
+                  "under_offer",
+                  "sold",
+                  "withdrawn",
+                  "archived"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
       "rejectProperty27": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "published",
+                  "let_agreed",
+                  "under_offer",
+                  "sold",
+                  "withdrawn",
+                  "archived"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
@@ -6818,6 +7094,29 @@
           "isCover": {
             "default": false,
             "type": "boolean"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "format": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "blurhash": {
+            "type": "string",
+            "maxLength": 120
           }
         },
         "required": [
@@ -6914,12 +7213,12 @@
       "patchPropertyMedia31": {
         "type": "object",
         "properties": {
-          "publicId": {
+          "altText": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 160
           },
           "kind": {
-            "default": "image",
             "type": "string",
             "enum": [
               "image",
@@ -6928,32 +7227,92 @@
               "brochure"
             ]
           },
-          "altText": {
-            "default": "",
-            "type": "string"
-          },
           "isCover": {
-            "default": false,
             "type": "boolean"
           }
         },
-        "required": [
-          "publicId",
-          "kind",
-          "altText",
-          "isCover"
-        ],
         "additionalProperties": false
       },
       "patchPropertyMedia32": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "propertyId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "publicId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video",
+                  "floorplan",
+                  "brochure"
+                ]
+              },
+              "sortOrder": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "altText": {
+                "type": "string"
+              },
+              "width": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "height": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isCover": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "propertyId",
+              "publicId",
+              "kind",
+              "sortOrder",
+              "altText",
+              "width",
+              "height",
+              "isCover"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
@@ -6990,16 +7349,178 @@
       "reorderPropertyMedia35": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "propertyId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "publicId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "floorplan",
+                    "brochure"
+                  ]
+                },
+                "sortOrder": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "altText": {
+                  "type": "string"
+                },
+                "width": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "height": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isCover": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "propertyId",
+                "publicId",
+                "kind",
+                "sortOrder",
+                "altText",
+                "width",
+                "height",
+                "isCover"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
-      "listUnits36": {
+      "createUploadSignature36": {
+        "type": "object",
+        "properties": {
+          "propertyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "propertyId",
+          "kind",
+          "contentType",
+          "bytes"
+        ],
+        "additionalProperties": false
+      },
+      "createUploadSignature37": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "expire": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "token",
+          "signature",
+          "expire",
+          "publicKey",
+          "folder",
+          "resourceType",
+          "maxBytes"
+        ],
+        "additionalProperties": false
+      },
+      "listUnits38": {
         "type": "object",
         "properties": {
           "data": {
@@ -7045,6 +7566,18 @@
                   ]
                 },
                 "bathrooms": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "toilets": {
                   "anyOf": [
                     {
                       "type": "integer",
@@ -7103,6 +7636,7 @@
                 "floor",
                 "bedrooms",
                 "bathrooms",
+                "toilets",
                 "sizeSqm",
                 "askingRentKobo",
                 "serviceChargeKobo",
@@ -7144,7 +7678,7 @@
         ],
         "additionalProperties": false
       },
-      "createUnit37": {
+      "createUnit39": {
         "type": "object",
         "properties": {
           "code": {
@@ -7163,6 +7697,11 @@
             "maximum": 9007199254740991
           },
           "bathrooms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "toilets": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -7196,7 +7735,7 @@
         ],
         "additionalProperties": false
       },
-      "createUnit38": {
+      "createUnit40": {
         "type": "object",
         "properties": {
           "data": {
@@ -7240,6 +7779,18 @@
                 ]
               },
               "bathrooms": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "toilets": {
                 "anyOf": [
                   {
                     "type": "integer",
@@ -7298,6 +7849,7 @@
               "floor",
               "bedrooms",
               "bathrooms",
+              "toilets",
               "sizeSqm",
               "askingRentKobo",
               "serviceChargeKobo",
@@ -7312,59 +7864,277 @@
         ],
         "additionalProperties": false
       },
-      "patchUnits39": {
+      "patchUnits41": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "code": {
             "type": "string",
             "minLength": 1,
             "maxLength": 40
           },
           "floor": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "bedrooms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "bathrooms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toilets": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sizeSqm": {
-            "type": "number",
-            "exclusiveMinimum": 0
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "askingRentKobo": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "serviceChargeKobo": {
-            "default": 0,
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "vacant",
+              "occupied",
+              "notice_served",
+              "evicted",
+              "under_maintenance"
+            ]
+          },
           "availableFrom": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "notes": {
-            "type": "string",
-            "maxLength": 1000
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "code",
-          "serviceChargeKobo"
+          "id"
         ],
         "additionalProperties": false
       },
-      "patchUnits40": {
+      "patchUnits42": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "propertyId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "code": {
+                "type": "string"
+              },
+              "floor": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bedrooms": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bathrooms": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "toilets": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sizeSqm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "askingRentKobo": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "serviceChargeKobo": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "vacant",
+                  "occupied",
+                  "notice_served",
+                  "evicted",
+                  "under_maintenance"
+                ]
+              },
+              "availableFrom": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "propertyId",
+              "code",
+              "floor",
+              "bedrooms",
+              "bathrooms",
+              "toilets",
+              "sizeSqm",
+              "askingRentKobo",
+              "serviceChargeKobo",
+              "status",
+              "availableFrom"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "deleteUnits43": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "deleteUnits44": {
         "type": "object",
         "properties": {
           "message": {
@@ -7376,19 +8146,7 @@
         ],
         "additionalProperties": false
       },
-      "deleteUnits41": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
-        ],
-        "additionalProperties": false
-      },
-      "getLandDetails42": {
+      "getLandDetails45": {
         "type": "object",
         "properties": {
           "data": {
@@ -7527,7 +8285,7 @@
         ],
         "additionalProperties": false
       },
-      "putLandDetails43": {
+      "putLandDetails46": {
         "type": "object",
         "properties": {
           "sizeSqm": {
@@ -7597,7 +8355,7 @@
         ],
         "additionalProperties": false
       },
-      "putLandDetails44": {
+      "putLandDetails47": {
         "type": "object",
         "properties": {
           "data": {
@@ -7736,7 +8494,7 @@
         ],
         "additionalProperties": false
       },
-      "requestViewing45": {
+      "requestViewing48": {
         "type": "object",
         "properties": {
           "message": {
@@ -7748,7 +8506,7 @@
         ],
         "additionalProperties": false
       },
-      "listOwners46": {
+      "listOwners49": {
         "type": "object",
         "properties": {
           "data": {
@@ -7878,7 +8636,7 @@
         ],
         "additionalProperties": false
       },
-      "registerOwner47": {
+      "registerOwner50": {
         "type": "object",
         "properties": {
           "ownerType": {
@@ -7923,7 +8681,7 @@
         ],
         "additionalProperties": false
       },
-      "registerOwner48": {
+      "registerOwner51": {
         "type": "object",
         "properties": {
           "data": {
@@ -8024,7 +8782,7 @@
         ],
         "additionalProperties": false
       },
-      "getOwnOwner49": {
+      "getOwnOwner52": {
         "type": "object",
         "properties": {
           "data": {
@@ -8125,7 +8883,7 @@
         ],
         "additionalProperties": false
       },
-      "getOwner50": {
+      "getOwner53": {
         "type": "object",
         "properties": {
           "data": {
@@ -8226,20 +8984,13 @@
         ],
         "additionalProperties": false
       },
-      "patchOwner51": {
+      "patchOwner54": {
         "type": "object",
         "properties": {
           "legalName": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           },
           "businessName": {
             "anyOf": [
@@ -8284,7 +9035,7 @@
         },
         "additionalProperties": false
       },
-      "patchOwner52": {
+      "patchOwner55": {
         "type": "object",
         "properties": {
           "data": {
@@ -8385,31 +9136,229 @@
         ],
         "additionalProperties": false
       },
-      "submitOwnerKyc53": {
+      "submitOwnerKyc56": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "userId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ownerType": {
+                "type": "string",
+                "enum": [
+                  "individual",
+                  "company",
+                  "agent",
+                  "joint_venture"
+                ]
+              },
+              "legalName": {
+                "type": "string"
+              },
+              "businessName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phoneE164": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kycStatus": {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "pending",
+                  "verified",
+                  "rejected"
+                ]
+              },
+              "managementFeeBps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "commissionBps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "isActive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "reference",
+              "userId",
+              "ownerType",
+              "legalName",
+              "businessName",
+              "email",
+              "phoneE164",
+              "kycStatus",
+              "managementFeeBps",
+              "commissionBps",
+              "isActive"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
-      "approveOwnerKyc54": {
+      "approveOwnerKyc57": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "decision": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
           }
         },
         "required": [
-          "message"
+          "decision"
         ],
         "additionalProperties": false
       },
-      "uploadOwnerDocument55": {
+      "approveOwnerKyc58": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "userId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ownerType": {
+                "type": "string",
+                "enum": [
+                  "individual",
+                  "company",
+                  "agent",
+                  "joint_venture"
+                ]
+              },
+              "legalName": {
+                "type": "string"
+              },
+              "businessName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phoneE164": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kycStatus": {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "pending",
+                  "verified",
+                  "rejected"
+                ]
+              },
+              "managementFeeBps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "commissionBps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "isActive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "reference",
+              "userId",
+              "ownerType",
+              "legalName",
+              "businessName",
+              "email",
+              "phoneE164",
+              "kycStatus",
+              "managementFeeBps",
+              "commissionBps",
+              "isActive"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "uploadOwnerDocument59": {
         "type": "object",
         "properties": {
           "kind": {
@@ -8472,7 +9421,7 @@
         ],
         "additionalProperties": false
       },
-      "uploadOwnerDocument56": {
+      "uploadOwnerDocument60": {
         "type": "object",
         "properties": {
           "data": {
@@ -8671,7 +9620,7 @@
         ],
         "additionalProperties": false
       },
-      "patchOwnerDocument57": {
+      "patchOwnerDocument61": {
         "type": "object",
         "properties": {
           "message": {
@@ -8683,7 +9632,7 @@
         ],
         "additionalProperties": false
       },
-      "deleteOwnerDocument58": {
+      "deleteOwnerDocument62": {
         "type": "object",
         "properties": {
           "message": {
@@ -8695,7 +9644,7 @@
         ],
         "additionalProperties": false
       },
-      "createPayoutAccount59": {
+      "createPayoutAccount63": {
         "type": "object",
         "properties": {
           "businessName": {
@@ -8732,7 +9681,7 @@
         ],
         "additionalProperties": false
       },
-      "createPayoutAccount60": {
+      "createPayoutAccount64": {
         "type": "object",
         "properties": {
           "data": {
@@ -8791,7 +9740,41 @@
         ],
         "additionalProperties": false
       },
-      "patchPayoutAccount61": {
+      "patchPayoutAccount65": {
+        "type": "object",
+        "properties": {
+          "businessName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "settlementBank": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "accountNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "percentageChargeBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "settlementSchedule": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "weekly",
+              "monthly",
+              "manual"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "patchPayoutAccount66": {
         "type": "object",
         "properties": {
           "data": {
@@ -8850,7 +9833,7 @@
         ],
         "additionalProperties": false
       },
-      "deletePayoutAccount62": {
+      "deletePayoutAccount67": {
         "type": "object",
         "properties": {
           "message": {
@@ -8862,19 +9845,66 @@
         ],
         "additionalProperties": false
       },
-      "verifyPayoutAccount63": {
+      "verifyPayoutAccount68": {
         "type": "object",
         "properties": {
-          "message": {
-            "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "ownerId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "subaccountCode": {
+                "type": "string"
+              },
+              "businessName": {
+                "type": "string"
+              },
+              "settlementBank": {
+                "type": "string"
+              },
+              "accountNumber": {
+                "type": "string"
+              },
+              "percentageChargeBps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "settlementSchedule": {
+                "type": "string"
+              },
+              "isActive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "ownerId",
+              "subaccountCode",
+              "businessName",
+              "settlementBank",
+              "accountNumber",
+              "percentageChargeBps",
+              "settlementSchedule",
+              "isActive"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
-          "message"
+          "data"
         ],
         "additionalProperties": false
       },
-      "listContracts64": {
+      "listContracts69": {
         "type": "object",
         "properties": {
           "data": {
@@ -9022,7 +10052,7 @@
         ],
         "additionalProperties": false
       },
-      "createContract65": {
+      "createContract70": {
         "type": "object",
         "properties": {
           "propertyId": {
@@ -9120,7 +10150,7 @@
         ],
         "additionalProperties": false
       },
-      "createContract66": {
+      "createContract71": {
         "type": "object",
         "properties": {
           "data": {
@@ -9239,7 +10269,7 @@
         ],
         "additionalProperties": false
       },
-      "getContract67": {
+      "getContract72": {
         "type": "object",
         "properties": {
           "data": {
@@ -9358,7 +10388,7 @@
         ],
         "additionalProperties": false
       },
-      "patchContract68": {
+      "patchContract73": {
         "type": "object",
         "properties": {
           "notes": {
@@ -9426,7 +10456,7 @@
         },
         "additionalProperties": false
       },
-      "patchContract69": {
+      "patchContract74": {
         "type": "object",
         "properties": {
           "data": {
@@ -9545,7 +10575,7 @@
         ],
         "additionalProperties": false
       },
-      "activateContract70": {
+      "activateContract75": {
         "type": "object",
         "properties": {
           "reason": {
@@ -9555,7 +10585,7 @@
         },
         "additionalProperties": false
       },
-      "activateContract71": {
+      "activateContract76": {
         "type": "object",
         "properties": {
           "data": {
@@ -9674,7 +10704,7 @@
         ],
         "additionalProperties": false
       },
-      "suspendContract72": {
+      "suspendContract77": {
         "type": "object",
         "properties": {
           "reason": {
@@ -9684,7 +10714,7 @@
         },
         "additionalProperties": false
       },
-      "suspendContract73": {
+      "suspendContract78": {
         "type": "object",
         "properties": {
           "data": {
@@ -9803,7 +10833,7 @@
         ],
         "additionalProperties": false
       },
-      "terminateContract74": {
+      "terminateContract79": {
         "type": "object",
         "properties": {
           "reason": {
@@ -9813,7 +10843,7 @@
         },
         "additionalProperties": false
       },
-      "terminateContract75": {
+      "terminateContract80": {
         "type": "object",
         "properties": {
           "data": {
@@ -9932,7 +10962,7 @@
         ],
         "additionalProperties": false
       },
-      "renewContract76": {
+      "renewContract81": {
         "type": "object",
         "properties": {
           "reason": {
@@ -9942,7 +10972,7 @@
         },
         "additionalProperties": false
       },
-      "renewContract77": {
+      "renewContract82": {
         "type": "object",
         "properties": {
           "data": {
@@ -10061,7 +11091,7 @@
         ],
         "additionalProperties": false
       },
-      "listContractParties78": {
+      "listContractParties83": {
         "type": "object",
         "properties": {
           "data": {
@@ -10190,7 +11220,7 @@
         ],
         "additionalProperties": false
       },
-      "addContractParty79": {
+      "addContractParty84": {
         "type": "object",
         "properties": {
           "userId": {
@@ -10241,7 +11271,7 @@
         ],
         "additionalProperties": false
       },
-      "addContractParty80": {
+      "addContractParty85": {
         "type": "object",
         "properties": {
           "data": {
@@ -10341,7 +11371,7 @@
         ],
         "additionalProperties": false
       },
-      "getContractSchedule81": {
+      "getContractSchedule86": {
         "type": "object",
         "properties": {
           "data": {
@@ -10467,7 +11497,7 @@
         ],
         "additionalProperties": false
       },
-      "getContractEvents82": {
+      "getContractEvents87": {
         "type": "object",
         "properties": {
           "data": {
@@ -10593,7 +11623,7 @@
         ],
         "additionalProperties": false
       },
-      "listContractPayments83": {
+      "listContractPayments88": {
         "type": "object",
         "properties": {
           "data": {
@@ -10748,7 +11778,7 @@
         ],
         "additionalProperties": false
       },
-      "createContractPayment84": {
+      "createContractPayment89": {
         "type": "object",
         "properties": {
           "contractId": {
@@ -10807,7 +11837,7 @@
         ],
         "additionalProperties": false
       },
-      "createContractPayment85": {
+      "createContractPayment90": {
         "type": "object",
         "properties": {
           "data": {
@@ -10933,7 +11963,7 @@
         ],
         "additionalProperties": false
       },
-      "listContractDocuments86": {
+      "listContractDocuments91": {
         "type": "object",
         "properties": {
           "data": {
@@ -11161,7 +12191,7 @@
         ],
         "additionalProperties": false
       },
-      "generateContractDocument87": {
+      "generateContractDocument92": {
         "type": "object",
         "properties": {
           "kind": {
@@ -11224,7 +12254,7 @@
         ],
         "additionalProperties": false
       },
-      "generateContractDocument88": {
+      "generateContractDocument93": {
         "type": "object",
         "properties": {
           "data": {
@@ -11423,7 +12453,7 @@
         ],
         "additionalProperties": false
       },
-      "listContractDisputes89": {
+      "listContractDisputes94": {
         "type": "object",
         "properties": {
           "data": {
@@ -11550,7 +12580,7 @@
         ],
         "additionalProperties": false
       },
-      "openContractDispute90": {
+      "openContractDispute95": {
         "type": "object",
         "properties": {
           "contractId": {
@@ -11585,7 +12615,7 @@
         ],
         "additionalProperties": false
       },
-      "openContractDispute91": {
+      "openContractDispute96": {
         "type": "object",
         "properties": {
           "data": {
@@ -11683,7 +12713,7 @@
         ],
         "additionalProperties": false
       },
-      "listPayments92": {
+      "listPayments97": {
         "type": "object",
         "properties": {
           "data": {
@@ -11855,7 +12885,7 @@
         ],
         "additionalProperties": false
       },
-      "getPayment93": {
+      "getPayment98": {
         "type": "object",
         "properties": {
           "data": {
@@ -12077,7 +13107,7 @@
         ],
         "additionalProperties": false
       },
-      "getPaymentAllocations94": {
+      "getPaymentAllocations99": {
         "type": "object",
         "properties": {
           "data": {
@@ -12205,7 +13235,7 @@
         ],
         "additionalProperties": false
       },
-      "verifyPayment95": {
+      "verifyPayment100": {
         "type": "object",
         "properties": {
           "data": {
@@ -12331,7 +13361,7 @@
         ],
         "additionalProperties": false
       },
-      "createPaymentIntent96": {
+      "createPaymentIntent101": {
         "type": "object",
         "properties": {
           "contractId": {
@@ -12390,7 +13420,7 @@
         ],
         "additionalProperties": false
       },
-      "createPaymentIntent97": {
+      "createPaymentIntent102": {
         "type": "object",
         "properties": {
           "data": {
@@ -12516,7 +13546,7 @@
         ],
         "additionalProperties": false
       },
-      "getPaymentIntent98": {
+      "getPaymentIntent103": {
         "type": "object",
         "properties": {
           "data": {
@@ -12642,7 +13672,7 @@
         ],
         "additionalProperties": false
       },
-      "refundPayment99": {
+      "refundPayment104": {
         "type": "object",
         "properties": {
           "paymentId": {
@@ -12668,7 +13698,7 @@
         ],
         "additionalProperties": false
       },
-      "refundPayment100": {
+      "refundPayment105": {
         "type": "object",
         "properties": {
           "data": {
@@ -12724,7 +13754,7 @@
         ],
         "additionalProperties": false
       },
-      "getReconciliation101": {
+      "getReconciliation106": {
         "type": "object",
         "properties": {
           "data": {
@@ -12759,7 +13789,7 @@
         ],
         "additionalProperties": false
       },
-      "getLedgerAccount102": {
+      "getLedgerAccount107": {
         "type": "object",
         "properties": {
           "data": {
@@ -12794,7 +13824,7 @@
         ],
         "additionalProperties": false
       },
-      "listPayouts103": {
+      "listPayouts108": {
         "type": "object",
         "properties": {
           "data": {
@@ -12968,7 +13998,7 @@
         ],
         "additionalProperties": false
       },
-      "getPayout104": {
+      "getPayout109": {
         "type": "object",
         "properties": {
           "data": {
@@ -13113,7 +14143,7 @@
         ],
         "additionalProperties": false
       },
-      "runPayouts105": {
+      "runPayouts110": {
         "type": "object",
         "properties": {
           "ownerId": {
@@ -13148,7 +14178,7 @@
         ],
         "additionalProperties": false
       },
-      "runPayouts106": {
+      "runPayouts111": {
         "type": "object",
         "properties": {
           "data": {
@@ -13293,7 +14323,7 @@
         ],
         "additionalProperties": false
       },
-      "getPayoutRun107": {
+      "getPayoutRun112": {
         "type": "object",
         "properties": {
           "data": {
@@ -13438,7 +14468,7 @@
         ],
         "additionalProperties": false
       },
-      "approvePayout108": {
+      "approvePayout113": {
         "type": "object",
         "properties": {
           "data": {
@@ -13583,7 +14613,7 @@
         ],
         "additionalProperties": false
       },
-      "initiatePayout109": {
+      "initiatePayout114": {
         "type": "object",
         "properties": {
           "data": {
@@ -13728,7 +14758,7 @@
         ],
         "additionalProperties": false
       },
-      "listTickets110": {
+      "listTickets115": {
         "type": "object",
         "properties": {
           "data": {
@@ -13888,7 +14918,7 @@
         ],
         "additionalProperties": false
       },
-      "createTicket111": {
+      "createTicket116": {
         "type": "object",
         "properties": {
           "propertyId": {
@@ -13941,7 +14971,7 @@
         ],
         "additionalProperties": false
       },
-      "createTicket112": {
+      "createTicket117": {
         "type": "object",
         "properties": {
           "data": {
@@ -14072,7 +15102,7 @@
         ],
         "additionalProperties": false
       },
-      "getTicket113": {
+      "getTicket118": {
         "type": "object",
         "properties": {
           "data": {
@@ -14203,7 +15233,7 @@
         ],
         "additionalProperties": false
       },
-      "patchTicket114": {
+      "patchTicket119": {
         "type": "object",
         "properties": {
           "priority": {
@@ -14257,7 +15287,7 @@
         },
         "additionalProperties": false
       },
-      "patchTicket115": {
+      "patchTicket120": {
         "type": "object",
         "properties": {
           "data": {
@@ -14388,7 +15418,7 @@
         ],
         "additionalProperties": false
       },
-      "addTicketUpdate116": {
+      "addTicketUpdate121": {
         "type": "object",
         "properties": {
           "body": {
@@ -14414,7 +15444,7 @@
         ],
         "additionalProperties": false
       },
-      "addTicketUpdate117": {
+      "addTicketUpdate122": {
         "type": "object",
         "properties": {
           "data": {
@@ -14468,7 +15498,7 @@
         ],
         "additionalProperties": false
       },
-      "quoteTicket118": {
+      "quoteTicket123": {
         "type": "object",
         "properties": {
           "quotedAmountKobo": {
@@ -14490,7 +15520,7 @@
         ],
         "additionalProperties": false
       },
-      "quoteTicket119": {
+      "quoteTicket124": {
         "type": "object",
         "properties": {
           "message": {
@@ -14502,7 +15532,7 @@
         ],
         "additionalProperties": false
       },
-      "approveTicketCost120": {
+      "approveTicketCost125": {
         "type": "object",
         "properties": {
           "message": {
@@ -14514,7 +15544,7 @@
         ],
         "additionalProperties": false
       },
-      "resolveTicket121": {
+      "resolveTicket126": {
         "type": "object",
         "properties": {
           "resolutionNote": {
@@ -14528,7 +15558,7 @@
         ],
         "additionalProperties": false
       },
-      "resolveTicket122": {
+      "resolveTicket127": {
         "type": "object",
         "properties": {
           "data": {
@@ -14659,7 +15689,7 @@
         ],
         "additionalProperties": false
       },
-      "getDocument123": {
+      "getDocument128": {
         "type": "object",
         "properties": {
           "data": {
@@ -14858,7 +15888,7 @@
         ],
         "additionalProperties": false
       },
-      "downloadDocument124": {
+      "downloadDocument129": {
         "type": "object",
         "properties": {
           "data": {
@@ -14880,7 +15910,7 @@
         ],
         "additionalProperties": false
       },
-      "releaseDocument125": {
+      "releaseDocument130": {
         "type": "object",
         "properties": {
           "releaseApprovedBy": {
@@ -14891,7 +15921,7 @@
         },
         "additionalProperties": false
       },
-      "releaseDocument126": {
+      "releaseDocument131": {
         "type": "object",
         "properties": {
           "data": {
@@ -15090,7 +16120,7 @@
         ],
         "additionalProperties": false
       },
-      "listNotices127": {
+      "listNotices132": {
         "type": "object",
         "properties": {
           "data": {
@@ -15263,7 +16293,7 @@
         ],
         "additionalProperties": false
       },
-      "composeNotice128": {
+      "composeNotice133": {
         "type": "object",
         "properties": {
           "kind": {
@@ -15344,7 +16374,7 @@
         ],
         "additionalProperties": false
       },
-      "composeNotice129": {
+      "composeNotice134": {
         "type": "object",
         "properties": {
           "data": {
@@ -15488,7 +16518,7 @@
         ],
         "additionalProperties": false
       },
-      "listDisputes130": {
+      "listDisputes135": {
         "type": "object",
         "properties": {
           "data": {
@@ -15615,7 +16645,7 @@
         ],
         "additionalProperties": false
       },
-      "createDispute131": {
+      "createDispute136": {
         "type": "object",
         "properties": {
           "contractId": {
@@ -15650,7 +16680,7 @@
         ],
         "additionalProperties": false
       },
-      "createDispute132": {
+      "createDispute137": {
         "type": "object",
         "properties": {
           "data": {
@@ -15748,7 +16778,7 @@
         ],
         "additionalProperties": false
       },
-      "getDispute133": {
+      "getDispute138": {
         "type": "object",
         "properties": {
           "data": {
@@ -15846,7 +16876,7 @@
         ],
         "additionalProperties": false
       },
-      "patchDispute134": {
+      "patchDispute139": {
         "type": "object",
         "properties": {
           "status": {
@@ -15880,7 +16910,7 @@
         },
         "additionalProperties": false
       },
-      "patchDispute135": {
+      "patchDispute140": {
         "type": "object",
         "properties": {
           "data": {
@@ -15978,7 +17008,7 @@
         ],
         "additionalProperties": false
       },
-      "listSavedSearches136": {
+      "listSavedSearches141": {
         "type": "object",
         "properties": {
           "data": {
@@ -16044,7 +17074,7 @@
         ],
         "additionalProperties": false
       },
-      "createSavedSearch137": {
+      "createSavedSearch142": {
         "type": "object",
         "properties": {
           "name": {
@@ -16072,7 +17102,7 @@
         ],
         "additionalProperties": false
       },
-      "createSavedSearch138": {
+      "createSavedSearch143": {
         "type": "object",
         "properties": {
           "data": {
@@ -16109,7 +17139,7 @@
         ],
         "additionalProperties": false
       },
-      "deleteSavedSearches139": {
+      "deleteSavedSearches144": {
         "type": "object",
         "properties": {
           "ids": {
@@ -16128,7 +17158,7 @@
         ],
         "additionalProperties": false
       },
-      "deleteSavedSearches140": {
+      "deleteSavedSearches145": {
         "type": "object",
         "properties": {
           "message": {
@@ -16140,7 +17170,7 @@
         ],
         "additionalProperties": false
       },
-      "listFilterViews141": {
+      "listFilterViews146": {
         "type": "object",
         "properties": {
           "data": {
@@ -16224,7 +17254,7 @@
         ],
         "additionalProperties": false
       },
-      "createFilterView142": {
+      "createFilterView147": {
         "type": "object",
         "properties": {
           "name": {
@@ -16267,7 +17297,7 @@
         ],
         "additionalProperties": false
       },
-      "createFilterView143": {
+      "createFilterView148": {
         "type": "object",
         "properties": {
           "data": {
@@ -16322,7 +17352,7 @@
         ],
         "additionalProperties": false
       },
-      "getDashboard144": {
+      "getDashboard149": {
         "type": "object",
         "properties": {
           "data": {
@@ -16397,7 +17427,7 @@
         ],
         "additionalProperties": false
       },
-      "listAudit145": {
+      "listAudit150": {
         "type": "object",
         "properties": {
           "data": {
@@ -16521,7 +17551,7 @@
         ],
         "additionalProperties": false
       },
-      "listAdminUsers146": {
+      "listAdminUsers151": {
         "type": "object",
         "properties": {
           "data": {
@@ -16607,7 +17637,7 @@
         ],
         "additionalProperties": false
       },
-      "patchAdminUserRoles147": {
+      "patchAdminUserRoles152": {
         "type": "object",
         "properties": {
           "roles": {
@@ -16629,7 +17659,7 @@
         ],
         "additionalProperties": false
       },
-      "patchAdminUserRoles148": {
+      "patchAdminUserRoles153": {
         "type": "object",
         "properties": {
           "data": {
@@ -16686,7 +17716,7 @@
         ],
         "additionalProperties": false
       },
-      "inviteAdminUser149": {
+      "inviteAdminUser154": {
         "type": "object",
         "properties": {
           "email": {
@@ -16700,7 +17730,7 @@
         ],
         "additionalProperties": false
       },
-      "inviteAdminUser150": {
+      "inviteAdminUser155": {
         "type": "object",
         "properties": {
           "data": {
@@ -16730,7 +17760,7 @@
         ],
         "additionalProperties": false
       },
-      "suspendAdminUser151": {
+      "suspendAdminUser156": {
         "type": "object",
         "properties": {
           "data": {
@@ -16757,7 +17787,7 @@
         ],
         "additionalProperties": false
       },
-      "health152": {
+      "health157": {
         "type": "object",
         "properties": {
           "status": {
@@ -16770,7 +17800,7 @@
         ],
         "additionalProperties": false
       },
-      "ready153": {
+      "ready158": {
         "type": "object",
         "properties": {
           "status": {
@@ -16796,7 +17826,7 @@
         ],
         "additionalProperties": false
       },
-      "smsOutboundHook154": {
+      "smsOutboundHook159": {
         "type": "object",
         "properties": {
           "message": {
@@ -16808,7 +17838,7 @@
         ],
         "additionalProperties": false
       },
-      "paystackWebhook155": {
+      "paystackWebhook160": {
         "anyOf": [
           {
             "type": "object",
@@ -17015,7 +18045,7 @@
           }
         ]
       },
-      "paystackWebhook156": {
+      "paystackWebhook161": {
         "type": "object",
         "properties": {
           "message": {
@@ -17027,7 +18057,7 @@
         ],
         "additionalProperties": false
       },
-      "resendEvents157": {
+      "resendEvents162": {
         "anyOf": [
           {
             "type": "object",
@@ -17137,7 +18167,7 @@
           }
         ]
       },
-      "resendEvents158": {
+      "resendEvents163": {
         "type": "object",
         "properties": {
           "message": {
@@ -17149,7 +18179,7 @@
         ],
         "additionalProperties": false
       },
-      "enqueueJob159": {
+      "enqueueJob164": {
         "type": "object",
         "properties": {
           "payload": {
@@ -17166,7 +18196,7 @@
         ],
         "additionalProperties": false
       },
-      "enqueueJob160": {
+      "enqueueJob165": {
         "type": "object",
         "properties": {
           "message": {
@@ -17178,7 +18208,7 @@
         ],
         "additionalProperties": false
       },
-      "queueDepth161": {
+      "queueDepth166": {
         "type": "object",
         "properties": {
           "data": {
@@ -17201,7 +18231,7 @@
         ],
         "additionalProperties": false
       },
-      "metrics162": {
+      "metrics167": {
         "type": "object",
         "properties": {
           "message": {

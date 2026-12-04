@@ -187,7 +187,7 @@ Mocked, with contract tests against recorded fixtures.
 | Provider | Mocked with | Fixtures |
 |---|---|---|
 | Paystack | `nock` | Recorded initialise, verify, transfer, webhook payloads |
-| Cloudinary | `nock` | Upload, transform, signed URL |
+| ImageKit | `nock` | Upload, transform, signed URL |
 | Resend | `nock` | Send, bounce, complaint |
 | SMS | A fake provider class | Accepted, delivered, rejected, timeout |
 | Inngest | In-memory driver | Function runs, step replay |

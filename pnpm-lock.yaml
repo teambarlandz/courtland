@@ -89,15 +89,24 @@ importers:
       '@courtland/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@courtland/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@courtland/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@courtland/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@supabase/supabase-js':
         specifier: 'catalog:'
         version: 2.117.3(@opentelemetry/api@1.9.1)
       cors:
         specifier: 'catalog:'
         version: 2.8.6
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.44.7(@opentelemetry/api@1.9.1)(@types/pg@8.6.1)(postgres@3.4.9)
       express:
         specifier: 'catalog:'
         version: 4.22.3
@@ -142,6 +151,25 @@ importers:
         specifier: 'catalog:'
         version: 3.2.7(@types/node@24.19.1)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/api-client:
+    dependencies:
+      '@courtland/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@courtland/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 3.2.7(@types/node@24.19.1)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/config:
     devDependencies:
       typescript:
@@ -175,6 +203,18 @@ importers:
       pino:
         specifier: 'catalog:'
         version: 9.14.0
+    devDependencies:
+      '@courtland/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 3.2.7(@types/node@26.6.4)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/media:
     devDependencies:
       '@courtland/config':
         specifier: workspace:*

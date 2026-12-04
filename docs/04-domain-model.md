@@ -118,7 +118,7 @@ The application-side mirror of `auth.users`. Created by a trigger on `auth.users
 | `full_name` | text | Required after first OTP verification |
 | `email` | text | Optional. May be null for phone-only accounts. |
 | `phone_e164` | text unique | Normalised `+234...`. |
-| `avatar_public_id` | text | Cloudinary public id |
+| `avatar_public_id` | text | ImageKit public id |
 | `onboarding_state` | enum | `phone_only`, `verified`, `profile_complete`, `role_selected`, `complete` |
 | `last_seen_at` | timestamptz | |
 

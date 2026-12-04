@@ -20,6 +20,11 @@ export const PropertyMediaCreate = z.strictObject({
   kind: MediaKind.default("image"),
   altText: z.string().default(""),
   isCover: z.boolean().default(false),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  bytes: z.number().int().positive().optional(),
+  format: z.string().max(20).optional(),
+  blurhash: z.string().max(120).optional(),
 });
 export type PropertyMediaCreate = z.infer<typeof PropertyMediaCreate>;
 

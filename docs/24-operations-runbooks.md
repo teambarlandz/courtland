@@ -318,8 +318,8 @@ data before checking the UI.
    document row is inserted, so an absent row means the request that should have created it failed first:
    look for the contract activation in webhook_events and outbox_events before touching the job.
 
-5. The Cloudinary asset is gone but the row exists. Check the asset:
-   curl "https://res.cloudinary.com/$CLOUDINARY_CLOUD_NAME/raw/upload/$PUBLIC_ID"
+5. The ImageKit asset is gone but the row exists. Check the asset:
+   curl "https://ik.imagekit.net/$IMAGEKIT_PUBLIC_KEY/raw/upload/$PUBLIC_ID"
    If 404, the asset was deleted. Regenerate from the template: `template_key` and `template_version` are
    pinned on the row, and `rendered_data` holds the values it was rendered with, so the rebuilt file is
    byte-comparable against `checksum_sha256`. A checksum that no longer reproduces means the template
@@ -496,24 +496,26 @@ Never restore onto a live database. A branch costs a support ticket and saves th
 
 ## 7. Integration runbooks
 
-### 7.1 Cloudinary
+### 7.1 ImageKit
 
 ```
 1. Are uploads failing?
-   curl "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/image/upload" \
-     -F "file=@test.jpg" -F "signature=$SIG" -F "timestamp=$TS"
-   -- A 401 means the signature secret is wrong. Rotate it.
+   curl -X POST "https://api.imagekit.io/v1/files/upload" \
+     -u "$IMAGEKIT_PRIVATE_KEY:" \
+     -F "file=@test.jpg" -F "fileName=test.jpg" \
+     -F "token=$TOKEN" -F "signature=$SIG" -F "expire=$EXPIRE" -F "publicKey=$IMAGEKIT_PUBLIC_KEY"
+   -- A 401 means the private key or signature is wrong. Rotate the private key.
 
 2. Transformations failing but uploads working
    -- A named transformation that does not exist returns the original image unscaled,
    -- which is silent. Verify a transform:
-   curl -I "https://res.cloudinary.com/$CLOUD/name/image/upload/c_fill,w_400,h_300/test"
+   curl -I "https://ik.imagekit.net/$IMAGEKIT_PUBLIC_KEY/image/upload/w-400,h-300/test"
    -- If the response is the full-size image, the transform name is wrong.
 
 3. Storage over 80%
    -- Run media-orphan-cleanup now rather than waiting for the cron.
    select count(*) from property_media pm
-   left join cloudinary usage on true where pm.cloudinary_id not in (...)
+   left join imagekit.usage on true where pm.public_id not in (...)
 ```
 
 ### 7.2 Inngest
@@ -591,7 +593,7 @@ Incident lead: {name}
 |---|---|---|
 | Paystack secret | Render dashboard → edit. Deploy. Old key stays valid for 24 h | A webhook arrives |
 | Supabase service role | Supabase dashboard → regenerate. Update both Render services | A job runs successfully |
-| Cloudinary API secret | Regenerate. Update. Old upload tickets expire in 1 h | An upload succeeds |
+| ImageKit private key | Regenerate. Update. Old upload tickets expire in 40 min | An upload succeeds |
 | Resend | Create a new key. Update. Revoke the old after 24 h | An email is delivered |
 | SMS provider | Per provider | An OTP is delivered |
 | `INTERNAL_JOB_TOKEN` | Update Render for the API and the cron service | A cron tick succeeds |
@@ -608,7 +610,7 @@ Order matters: deploy the new value, verify, then revoke the old. The reverse or
 | CTO | Phone | SEV1 lasting over an hour, any data breach |
 | Paystack support | support@paystack.com, +234 1 700 525 425 | Payment disputes, settlement questions |
 | Supabase support | dashboard, status page | Database, Auth |
-| Cloudinary support | support portal | Media |
+| ImageKit support | support portal | Media |
 | Legal counsel | Retained firm | Anything with a legal or regulatory dimension |
 
 ## 11. Quarterly drills

@@ -382,7 +382,7 @@ export const allocationSaleStatusValues = [
 export type AllocationSaleStatus = (typeof allocationSaleStatusValues)[number];
 export const AllocationSaleStatus = z.enum(allocationSaleStatusValues);
 
-export const webhookProviderValues = ["paystack", "cloudinary", "resend"] as const;
+export const webhookProviderValues = ["paystack", "imagekit", "resend"] as const;
 export type WebhookProvider = (typeof webhookProviderValues)[number];
 export const WebhookProvider = z.enum(webhookProviderValues);
 

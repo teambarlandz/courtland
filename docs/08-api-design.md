@@ -28,7 +28,7 @@ apps/api/src/
     money/               ledger, intents, allocations, reconciliation
     payouts/             Paystack transfers, runs, approvals
     maintenance/         tickets, quotes, approvals
-    documents/           Cloudinary, PDF, storage
+    documents/           ImageKit, PDF, storage
     notifications/       email, SMS, in-app notices
     admin/               staff-only operations, audit
     search/              filters, saved searches
@@ -165,7 +165,7 @@ Content-Type: application/problem+json
 
 ### 4.5 The error catalogue
 
-Every error the API can return is enumerated in `packages/types/src/api/errors.ts`, with its code,
+Every error the API can return is enumerated in `packages/types/src/common/problem.ts`, with its code,
 status, and whether it is safe to show a user. The Zod schemas, the service layer, and the error middleware
 all reference the same enum, so a code cannot exist in one place and not the other.
 
@@ -181,6 +181,7 @@ all reference the same enum, so a code cannot exist in one place and not the oth
 | `idempotency_in_progress` | 409 | yes | Same key, first request still running. |
 | `rate_limited` | 429 | yes | Includes `Retry-After`. |
 | `business_rule_violation` | 422 | yes | Schema-valid but prohibited. Example: settling a contract that is not `active`. |
+| `payload_too_large` | 413 | yes | A declared upload exceeds the type's byte limit. Raised before an ImageKit upload ticket is signed. |
 | `payment_required` | 402 | yes | An upstream provider rejected. Detail is the provider's safe message. |
 | `provider_error` | 502 | yes | Upstream failed. `requestId` correlates with the provider's own reference. |
 | `verification_pending` | 202 | yes | Accepted, awaiting an asynchronous step. Returns a `pollUrl`. |
@@ -201,7 +202,7 @@ Order matters. Each entry is one file in `apps/api/src/platform/http/middleware/
 | 3 | `cors` | Allowlist from `CORS_ORIGINS`. Credentials enabled. Only the four known origins. |
 | 4 | `helmet` | Security headers, with a CSP tuned for the API's JSON-only responses. |
 | 5 | `rateLimit` | Global limiter, then a per-route limiter for auth, OTP verification, payment initiation, and listing search. |
-| 6 | `bodyParser` | `express.json({ limit: '256kb' })`. A 256 KB limit matters: document uploads go directly to Cloudinary from the browser with a signed upload token, never through the API. |
+| 6 | `bodyParser` | `express.json({ limit: '256kb' })`. A 256 KB limit matters: document uploads go directly to ImageKit from the browser with a signed upload token, never through the API. |
 | 7 | `authenticate` | Resolves the credential: the session cookie if present, otherwise `Authorization: Bearer`. Extracts the token, verifies via `supabase.auth.getUser(token)`. Sets `req.auth = { userId, email, phone, roles, permissions, sessionVersion, via }`. Does **not** trust the JWT body for identity; `getUser` hits the Auth server. |
 | 8 | `requireCsrf` | On unsafe methods, if the request authenticated via cookie, requires a valid `X-CSRF-Token` and an allowlisted `Origin`. See §5.1. |
 | 9 | `requirePermission(p)` | 403 unless `req.auth.permissions` includes `p`. |
@@ -373,7 +374,8 @@ module that owns it once routes land (Phase 4+). `GET /health` is the exception:
 | `POST` | `/v1/properties/{id}/withdraw` | `property_withdraw` |
 | `POST` | `/v1/properties/{id}/publish` | `property_publish` |
 | `POST` | `/v1/properties/{id}/reject` | `property_publish` |
-| `GET` `POST` `PATCH` `DELETE` | `/v1/properties/{id}/media` | owner or `property_update_any` |
+| `GET` `POST` | `/v1/properties/{id}/media` | owner or `property_update_any` |
+| `PATCH` `DELETE` | `/v1/properties/{id}/media/{mediaId}` | owner or `property_update_any` |
 | `POST` | `/v1/properties/{id}/media/reorder` | owner or `property_update_any` |
 | `GET` `POST` `PATCH` `DELETE` | `/v1/properties/{id}/units` | `unit_create` / `unit_update_own` |
 | `GET` `PUT` | `/v1/properties/{id}/land` | `unit_update_own` or `_any` |
@@ -381,6 +383,24 @@ module that owns it once routes land (Phase 4+). `GET /health` is the exception:
 
 The three publish-side endpoints (`publish`, `reject`, `withdraw`) are staff-only. An owner withdrawing
 their own listing is the exception, and it uses `property_withdraw`.
+
+`PATCH` and `DELETE` on `/units` carry the unit id in the body, not the path: a patch edits one unit
+(`{ "id": "…", "status": "occupied" }`) and a delete removes `{ "ids": ["…"] }`. Both first check the
+caller may edit the parent property, so a unit route is never a side door into another owner's assets.
+
+### Uploads
+
+| Method | Path | Permission |
+|---|---|---|
+| `POST` | `/v1/uploads/signature` | `property_update_own` or `property_update_any` |
+
+The signature request names the property, kind (`image` or `video`), content type, bytes and dimensions.
+The API rejects an unsupported type or dimension with `422`, and an oversized file with `413`
+`payload_too_large`, before any ticket is signed (docs/14 §2, §6). The response carries the upload ticket:
+`token`, `signature`, `expire`, `publicKey`, `folder`, `resourceType` and `maxBytes`. The `signature` is the
+HMAC-SHA1 of `token + expire`, keyed with the ImageKit private key and returned as lowercase hex; the
+`expire` is Unix seconds and must fall within one hour of the issue time. The `folder` is server-chosen per
+property and month, so an orphan is identifiable. The private key never leaves the API.
 
 ### Owners
 
@@ -397,6 +417,11 @@ their own listing is the exception, and it uses `property_withdraw`.
 | `POST` | `/v1/payout-accounts` | `owner_update_own` |
 | `PATCH` `DELETE` | `/v1/payout-accounts/{id}` | `owner_update_own` |
 | `POST` | `/v1/payout-accounts/{id}/verify` | `owner_update_own` |
+
+KYC approval is a decision, not an approve-only action: the staff body is
+`{ "decision": "verified" | "rejected", "notes": "…" }`, and `notes` is required when rejecting so the
+owner sees a reason. A payout account belongs to the session owner; the request body never carries
+`ownerId`.
 
 ### Contracts
 

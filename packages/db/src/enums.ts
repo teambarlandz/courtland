@@ -771,13 +771,13 @@ export const unitStatusEnum = pgEnum("unit_status", [
 
 export const WebhookProvider = {
   paystack: "paystack",
-  cloudinary: "cloudinary",
+  imagekit: "imagekit",
   resend: "resend",
 } as const;
 export type WebhookProvider = (typeof WebhookProvider)[keyof typeof WebhookProvider];
 export const webhookProviderEnum = pgEnum("webhook_provider", [
   WebhookProvider.paystack,
-  WebhookProvider.cloudinary,
+  WebhookProvider.imagekit,
   WebhookProvider.resend,
 ]);
 

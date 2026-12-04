@@ -12,6 +12,7 @@ type ProblemCode =
   | "idempotency_key_reused"
   | "idempotency_in_progress"
   | "rate_limited"
+  | "payload_too_large"
   | "business_rule_violation"
   | "payment_required"
   | "provider_error"
@@ -34,6 +35,7 @@ const STATUS: Record<ProblemCode, number> = {
   idempotency_key_reused: 409,
   idempotency_in_progress: 409,
   rate_limited: 429,
+  payload_too_large: 413,
   business_rule_violation: 422,
   payment_required: 402,
   provider_error: 502,
@@ -51,6 +53,7 @@ const TITLES: Record<ProblemCode, string> = {
   idempotency_key_reused: "Idempotency key reused",
   idempotency_in_progress: "Idempotency in progress",
   rate_limited: "Rate limited",
+  payload_too_large: "Payload too large",
   business_rule_violation: "Business rule violation",
   payment_required: "Payment required",
   provider_error: "Provider error",
@@ -141,6 +144,13 @@ export class RateLimitedError extends AppError {
     super("rate_limited", detail);
     this.name = "RateLimitedError";
     this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export class PayloadTooLargeError extends AppError {
+  constructor(detail: string) {
+    super("payload_too_large", detail);
+    this.name = "PayloadTooLargeError";
   }
 }
 

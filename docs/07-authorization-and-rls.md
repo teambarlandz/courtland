@@ -562,7 +562,7 @@ Some operations legitimately bypass RLS. Each is enumerated so the bypass surfac
 | Background jobs | `adminDb` from `packages/db/adminClient` (`service_role`) | A job has no user identity. The nightly arrears scan must see every contract. | Import is restricted to `apps/api/src/db/admin.ts` and `apps/api/src/jobs/**`. CI greps for other importers. |
 | Webhook processing | Same `adminDb` | The Paystack webhook arrives with no user identity. | Signature verification before any `adminDb` call. |
 | Reconciliation | Same `adminDb` | Must compare the ledger against Paystack's records. | |
-| File delivery | Cloudinary signed URLs, not RLS | RLS governs the `documents` row, not the file bytes. | Every signed URL is minted server-side after an RLS-scoped read of the row, with a 5-minute expiry, and writes a `document_access_log` row. |
+| File delivery | ImageKit signed URLs, not RLS | RLS governs the `documents` row, not the file bytes. | Every signed URL is minted server-side after an RLS-scoped read of the row, with a 5-minute expiry, and writes a `document_access_log` row. |
 | Analytics | `adminDb` | | Aggregates only. No per-user rows. |
 
 **The rule: `adminDb` is never used to serve a request that carries a user identity.** If a handler has

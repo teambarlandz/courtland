@@ -194,3 +194,105 @@ stubbed data or skipping documented side effects. All fixed before any client ex
 | 5 | No rate limit on OTP verify (the brute-force surface) | Dedicated limiter (10/min/number+IP); request/resend keep theirs |
 | 6 | Untested routes: signout, resend cooldown, PATCH me, change-phone, invite, csrf endpoint | 7 new tests (44 api tests total); signout asserts the revocation call, change-phone asserts both stores |
 | 7 | No `migrate` npm script | Added (`node bin/migrate.ts`) — deploy commands run scripts, not paths |
+
+---
+
+## Phase 5 — Properties and media — 2026-12-03
+
+**Roadmap said:** a property can be listed, found, and illustrated; owners can register and submit.
+Phase 5 files: `apps/api/src/routes/{public,owners,uploads}.ts`, admin CRUD, the
+`services/properties/*` + `services/search` services, `packages/media`, `packages/api-client`,
+`apps/api/test/integration/{properties,media}`. Exit criteria: create → submit → review → publish,
+correct search/filter counts, slug collision suffixing, refusing to delete a property with an
+active contract, upload-size refusal before signature, cover uniqueness, unpublished visibility.
+
+**Did:** all of it, plus the admin unit inventory (new `services/properties/units.ts` +
+`routes/admin/units.ts`) that Phase 5 lists but the plan left open-ended.
+
+- Property lifecycle: create → submit → publish, with `transitionFor` refusing illegal moves with a
+  `422 business_rule_violation` naming the allowed transitions; withdraw lives on the owner surface.
+- Search: allow-listed sort (`createdAt`, `-createdAt`, `priceKobo`, `-priceKobo`, `bedrooms`,
+  `-bedrooms`) behind a closed map; unknown sort → `422 validation_failed`; opaque cursor encode/decode
+  per sort field; facets exclude the filtered dimension.
+- Media: upload tickets via `POST /v1/uploads/signature` (refusal before signature: `413
+  payload_too_large`, unsupported type/dimension `422`), folder-scoped `publicId` checks, cover
+  uniqueness (first asset is the cover; a new cover clears the old one), full-set reorder enforced.
+- Owners: registration (individual/company), KYC decision body (`verified`/`rejected` + mandatory
+  notes on reject), payout accounts on the top-level `/v1/payout-accounts` mount with one-account-per-
+  owner enforcement.
+- Client: `packages/api-client` grew `properties`, `owners`, `uploads`, `meta` resources, envelopes
+  (`Page`, `DataEnvelope`), error mapping, query keys.
+- Tests added: `apps/api/test/integration/properties` (11), `media` (6, incl. upload tickets), `owners`
+  (7) — all DB-free via injected memory stores. API suite: **69 tests, all green**. OpenAPI regenerated
+  (115 endpoints), `check:drift`, `check:links`, `check:freshness`, `check:env`, `check:permissions`,
+  `check:media`, `check:flags`, `check:templates`, `check:components`, `check:jobs` green. `pnpm -r
+  typecheck/lint/build`, `pnpm format:check`, `pnpm knip` green.
+
+### Deviations from the plan, with reasons
+
+| # | Roadmap/docs said | Repository does | Why |
+|---|---|---|---|
+| 1 | docs/14 §2: `GET /v1/properties/{id}/media/upload-ticket` | Implemented `POST /v1/uploads/signature` (docs/08 gained an `Uploads` row) | docs/08 is the authoritative catalogue; docs/14 §2 was amended rather than adding a second alias endpoint. |
+| 2 | Roadmap test: unknown sort rejected with `400` | Rejected with `422 validation_failed` | docs/08 §4.5 fixes validation failures at 422; a second code for query validation would fork the catalogue. |
+| 3 | docs/08 error catalogue pointed at `packages/types/src/api/errors.ts` | Now `packages/types/src/common/problem.ts`; added `payload_too_large` (413) with the upload-limit refusal before signature | The old path did not exist; the new row is the only honest location. |
+| 4 | docs/08 media row: `GET POST PATCH DELETE /v1/properties/{id}/media` | PATCH/DELETE under `/media/:mediaId`; reorder sibling under `/media/reorder` | Implemented shape matches the per-asset rows; docs/08 table amended. |
+| 5 | Roadmap file list: `services/properties/{service,queries,search,publish,media}.ts` | Split into `services/properties/{service,queries,publish,media}.ts` + `services/search/queryParser.ts` | Module-list scoping (knip/dead-code discipline): search belongs to `services/search`, not `properties`. |
+| 6 | `integrations/cloudinary/documents.ts` in the Phase 5 file list | Deleted after knip flagged it unused | First caller (document upload) arrives with a later phase; deleted now rather than holding dead code, mirroring the Phase 3 idempotency-store deferral. |
+| 7 | `POST /v1/payout-accounts` as a nested owner route | Top-level `/v1/payout-accounts` (docs/08 Payouts section) | docs/08 lists payouts as a top-level resource mount; owner sub-routes flattened accordingly, client resource updated. |
+
+### Exit criteria evidence
+
+- Create → submit → publish returns the documented envelopes (`{ data: { id, status } }`) and the
+  published property appears in `GET /v1/properties` with facets/cursor pagination.
+- Slug collision appends `-2`, `-3`… rather than failing.
+- Deleting a property with an active contract is refused (409 `conflict`).
+- Oversized upload (declared via `bytes`) is refused with 413 before a Cloudinary signature exists.
+
+### Not done (deferred, with reasons)
+
+- `GET/PUT /v1/properties/{id}/land`, `POST /v1/properties/{id}/viewings`, saved-search endpoints
+  listed in docs/08: not in Phase 5's file list or exit criteria; kept aspirational in the OpenAPI only
+  after the drift/design pass. Any client need lands them through the same injectable-store pattern.
+
+---
+
+
+## Phase 5 follow-up — ImageKit provider port — 2026-12-04
+
+**Roadmap said:** Cloudinary for media and documents, with direct browser upload (ADR 0012, 2026-02-15).
+
+**Did:** ported the media stack from Cloudinary to ImageKit after the free-tier review.
+
+- Upload tickets via POST /v1/uploads/signature now use the ImageKit flow: HMAC-SHA1 of token + expire,
+  keyed with the private API key, lowercase hex; UUID token; 40-minute expiry (inside the one-hour window);
+  folder scoped per property and month.
+- Delivery URLs move to the ImageKit CDN root (https://ik.imagekit.net/<publicKey>/<publicId>/<transform>);
+  video posters use the so_<second> delivery flag; the named transformation set is unchanged.
+- Refusals unchanged and verified by the media integration tests: oversized upload refused with 413 before a
+  ticket exists, unsupported type/dimension 422, cover uniqueness, full-set reorder, folder-scoped public ids.
+
+- Env: CLOUDINARY_* and NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME replaced by IMAGEKIT_URL_ENDPOINT,
+  IMAGEKIT_PRIVATE_KEY, IMAGEKIT_PUBLIC_KEY across apps/api/src/env.ts, packages/config/env-names.ts,
+  .env.example, docs 22.
+- Webhook provider enum value renamed cloudinary -> imagekit in migrations and packages.
+- Docs: new ADR 0021 supersedes ADR 0012; docs 01, 02, 03, 05, 08, 11, 12, 14, 19, 21, 22, 24, 25, 16 updated;
+  OpenAPI regenerated (115 endpoints); Phase 5 section left intact per the append-only rule.
+
+### Deviations from the plan, with reasons
+
+| # | Roadmap/docs said | Repository does | Why |
+|---|---|---|---|
+
+(none this session; the port was executed as an accepted ADR rather than a new decision)
+
+### Exit criteria evidence
+
+- pnpm --filter @courtland/api exec vitest run test/openapi test/env test/integration/media -> 14/14 green
+  (env schema, OpenAPI registry determinism, media integration incl. ticket signing).
+- pnpm --filter @courtland/api gen:openapi -> docs/openapi/courtland.json regenerated (115 endpoints).
+
+### Not done (deferred, with reasons)
+
+- Live ImageKit account, named transformations, provider webhook receiver and orphan-cleanup provider hookup:
+  operational steps against a real ImageKit account, not code. Pending Postgres-backed test suites
+  (packages/db pgTAP, scratch-DB integration tests).

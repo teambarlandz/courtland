@@ -357,7 +357,7 @@ receipt with a download link.
 
 | Technique | Where |
 |---|---|
-| `next/image` with Cloudinary loader | Every image; the loader maps a transform name to a URL |
+| `next/image` with ImageKit loader | Every image; the loader maps a transform name to a URL |
 | Route-level code splitting | Automatic in the App Router |
 | Dynamic import for heavy widgets | Map, lightbox, 360 viewer, PDF preview |
 | Server Components by default | Only interactive leaves are `'use client'` |

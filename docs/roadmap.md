@@ -290,7 +290,7 @@ to validate a request against a schema the frontends also import.
 | `packages/types/src/dispute/dispute.ts` | |
 | `packages/types/src/admin/{dashboard,clientFilters,users,audit}.ts` | |
 | `packages/types/src/permissions/{roles,matrix,slug}.ts` | **The 56 permissions, 10 groups, 99 grants** |
-| `packages/types/src/webhooks/{paystack,cloudinary,resend}.ts` | Provider payloads as Zod schemas |
+| `packages/types/src/webhooks/{paystack,imagekit,resend}.ts` | Provider payloads as Zod schemas |
 | `packages/utils/package.json` | The manifest |
 | `packages/utils/src/index.ts` | The entry |
 | `packages/utils/src/money.ts` | `formatNaira`, `parseNairaToKobo`, `splitAnnualRent`, `allocatePayment`, `allocateProRata` |
@@ -511,15 +511,15 @@ The alternative — putting the access token in `localStorage` — was rejected.
 |---|---|
 | `apps/api/src/routes/public.ts` | Published listings, meta, facets, saved searches |
 | `apps/api/src/routes/owners.ts` | Registration, assets, financials, payout accounts |
-| `apps/api/src/routes/uploads.ts` | Cloudinary signature issuing |
+| `apps/api/src/routes/uploads.ts` | ImageKit signature issuing |
 | `apps/api/src/routes/admin/properties.ts` | CRUD, publish, withdraw, media |
 | `apps/api/src/routes/admin/units.ts` | |
 | `apps/api/src/routes/admin/owners.ts` | Applications queue, approve, reject |
 | `apps/api/src/services/properties/{service,queries,search,publish,media}.ts` | |
 | `apps/api/src/services/owners/{registration,kyc,paystackAccount}.ts` | |
 | `apps/api/src/services/search/queryParser.ts` | `ListPropertyQuery` → SQL, with an allow-list |
-| `apps/api/src/integrations/cloudinary/{client,sign,images,documents}.ts` | |
-| `packages/media/src/{index,cloudinary,upload,url,transforms}.ts` | |
+| `apps/api/src/integrations/imagekit/{client,sign,images}.ts` | |
+| `packages/media/src/{index,imagekit,transforms,upload,url}.ts` | |
 | `packages/api-client/package.json` | The manifest |
 | `packages/api-client/src/{index,http,errors,queryKeys,types}.ts` | |
 | `packages/api-client/src/resources/{properties,owners,uploads,meta}.ts` | |
@@ -534,8 +534,8 @@ GET /v1/properties ─▶ search.queryParser ─▶ private/property_search view
                                     RLS: only status='published' rows are visible to
                                     anonymous and non-owner roles
 
-POST /v1/uploads/signature ─▶ cloudinary.sign ─▶ { signature, timestamp, folder }
-   └─▶ browser uploads DIRECTLY to Cloudinary
+POST /v1/uploads/signature ─▶ ImageKit sign ─▶ { token, signature, expire, publicKey, folder }
+   └─▶ browser uploads DIRECTLY to ImageKit
        └─▶ POST /v1/properties/{id}/media with the public_id ─▶ property_media row
            └─▶ media-orphan-cleanup deletes assets with no row (Phase 11)
 ```
@@ -753,7 +753,7 @@ system. The browser callback triggers a poll, it does not conclude anything.
 
 - A tenant can see a balance that matches `contract_balances` exactly.
 - A suspended contract's portal shows the suspension and a disabled pay button with the reason.
-- The owner wizard saves a draft, uploads media directly to Cloudinary, and submits for review.
+- The owner wizard saves a draft, uploads media directly to ImageKit, and submits for review.
 - No portal page ships with a placeholder, an empty state that hides an error, or a `TODO`.
 
 ### Dead-code gate
@@ -951,7 +951,7 @@ One test per job, asserting the observable effect rather than that the function 
 | `payment-reconcile` | A stuck intent confirmed at Paystack settles through the same code path as the webhook |
 | `reconcile-outbox` | An outbox row past its SLA is re-published, and publishing twice is harmless |
 | `statement-generate` | One PDF per contract-period, not one per row |
-| `media-orphan-cleanup` | A Cloudinary asset with a `property_media` row survives |
+| `media-orphan-cleanup` | An ImageKit asset with a `property_media` row survives |
 
 ### Exit criteria
 
@@ -1073,7 +1073,7 @@ payout-run (Phase 11's job) ─▶ accrual.close ─▶ run ─▶ WAIT FOR payo
 POST /v1/documents  (or a domain service)
   └─▶ outbox document.requested ─▶ generate-document job
       └─▶ packages/pdf render(template, context) -> Buffer
-          └─▶ Cloudinary authenticated upload, type=authenticated
+          └─▶ ImageKit authenticated upload, type=authenticated
               └─▶ documents row: visibility='draft'
                   └─▶ release-document job ─▶ visibility='released'
                       └─▶ signed download URL, expires in 5 minutes

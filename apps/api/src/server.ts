@@ -1,19 +1,46 @@
 // src/server.ts — listen, graceful shutdown, Sentry preload (docs/roadmap § Phase 3).
+import { createClient as createDbClient } from "@courtland/db";
 import { createLogger } from "@courtland/logger";
 import { createApp } from "./app.ts";
 import { loadEnv } from "./env.ts";
 import { initInstrumentation } from "./instrumentation.ts";
+import { imagekitSettings } from "./integrations/imagekit/client.ts";
 import { createServiceClient } from "./integrations/supabase/admin.ts";
 import { supabaseSessionVerifier } from "./middleware/auth.ts";
+import { createAdminOwnerRoutes } from "./routes/admin/owners.ts";
+import { createAdminPropertyRoutes } from "./routes/admin/properties.ts";
+import { createAdminUnitRoutes } from "./routes/admin/units.ts";
 import { wireAdminUsersRoutes } from "./routes/admin/users.ts";
 import { wireAuthRoutes } from "./routes/auth.ts";
 import { createV1Router } from "./routes/index.ts";
+import { createOwnerRoutes, createPayoutAccountRoutes } from "./routes/owners.ts";
+import { createPublicRoutes } from "./routes/public.ts";
+import { createUploadRoutes } from "./routes/uploads.ts";
+import {
+  createPayoutAccountService,
+  postgresPayoutAccountStore,
+} from "./services/owners/paystackAccount.ts";
+import { createOwnerService, postgresOwnerStore } from "./services/owners/registration.ts";
+import { postgresMediaStore } from "./services/properties/media.ts";
+import { postgresPropertyStore } from "./services/properties/queries.ts";
+import { createPropertyService } from "./services/properties/service.ts";
+import { postgresUnitStore } from "./services/properties/units.ts";
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL, env: env.NODE_ENV, version: env.GIT_SHA });
 initInstrumentation({ logger, sentryDsn: env.SENTRY_DSN });
 
 const admin = createServiceClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const db = createDbClient(env.DATABASE_URL);
+const owners = createOwnerService(postgresOwnerStore(db));
+const properties = createPropertyService({
+  store: postgresPropertyStore(db),
+  media: postgresMediaStore(db),
+  owners,
+});
+const payouts = createPayoutAccountService(postgresPayoutAccountStore(db));
+const unitStore = postgresUnitStore(db);
+const imagekit = imagekitSettings(env);
 const corsOrigins = env.CORS_ORIGINS.split(",")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
@@ -32,6 +59,13 @@ const app = createApp({
       logger,
     }),
     adminUsersRouter: wireAdminUsersRoutes(admin, verifier),
+    publicPropertiesRouter: createPublicRoutes({ verifier, properties }),
+    adminPropertiesRouter: createAdminPropertyRoutes({ verifier, properties }),
+    adminUnitsRouter: createAdminUnitRoutes({ verifier, properties, units: unitStore }),
+    ownersRouter: createOwnerRoutes({ verifier, owners }),
+    adminOwnersRouter: createAdminOwnerRoutes({ verifier, owners }),
+    payoutAccountsRouter: createPayoutAccountRoutes({ verifier, owners, payouts }),
+    uploadsRouter: createUploadRoutes({ verifier, properties, imagekit }),
   }),
 });
 

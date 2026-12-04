@@ -110,7 +110,7 @@ create table public.properties (
 create table public.property_media (
   id             uuid primary key default gen_random_uuid(),
   property_id    uuid not null references public.properties(id) on delete cascade,
-  public_id      text not null unique,             -- Cloudinary public id
+  public_id      text not null unique,             -- ImageKit public id
   kind           public.media_kind not null default 'image',
   sort_order     smallint not null default 0,
   alt_text       text not null,                    -- required: accessibility, not decoration

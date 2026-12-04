@@ -80,7 +80,7 @@ Animations should be smooth, grounded, and deliberate to evoke trust and stabili
 
 #### External Services & Integrations
 * **Payments:** Paystack (Card/transfer payments and "Paystack Split").
-* **Media & Document Storage:** Cloudinary (On-the-fly image optimization for listings and secure CDN for heavy legal/KYC documents).
+* **Media & Document Storage:** ImageKit (On-the-fly image optimization for listings and secure CDN for heavy legal/KYC documents).
 * **Notification Engine:** Resend (For reliable transactional email delivery: receipts, legal notices, installment reminders).
 
 ### 6. Database Schema Needs (High-Level Concept)

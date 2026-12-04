@@ -4,7 +4,7 @@
 // places"). Enforced from Phase 11 onward; vacuous before that.
 // No dependencies, single main().
 
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const FLAGS_FILE = "packages/config/flags.ts";

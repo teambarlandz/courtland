@@ -71,6 +71,7 @@ function shapeOf(schema: z.ZodType | undefined): Record<string, z.ZodType> | nul
 // they follow the DB tables and the §4 envelopes.
 const MessageResponse = z.strictObject({ message: z.string() });
 const IdParam = z.strictObject({ id: z.uuid() });
+const MediaParams = z.strictObject({ id: z.uuid(), mediaId: z.uuid() });
 const HealthResponse = z.strictObject({ status: z.literal("ok") });
 const ReadyResponse = z.strictObject({
   status: z.enum(["ready", "degraded"]),
@@ -81,6 +82,55 @@ const FacetsResponse = z.strictObject({
   byType: z.record(z.string(), z.number().int()),
   byBedrooms: z.record(z.string(), z.number().int()),
 });
+const PropertyListQuery = z.strictObject({
+  ...T.PropertyFilters.shape,
+  limit: z.coerce.number().int().min(1).max(100).default(24),
+  cursor: z.string().optional(),
+  sort: z
+    .enum(["createdAt", "-createdAt", "priceKobo", "-priceKobo", "bedrooms", "-bedrooms"])
+    .optional(),
+});
+const PropertyLifecycle = z.strictObject({
+  id: z.uuid(),
+  status: T.PropertyStatus,
+});
+const MediaPatch = z.strictObject({
+  altText: z.string().min(1).max(160).optional(),
+  kind: T.MediaKind.optional(),
+  isCover: z.boolean().optional(),
+});
+const UploadSignatureRequest = z.strictObject({
+  propertyId: z.uuid(),
+  kind: z.enum(["image", "video"]),
+  contentType: z.string().min(1).max(120),
+  bytes: z.number().int().positive(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+});
+const UploadTicket = z.strictObject({
+  token: z.string(),
+  signature: z.string(),
+  expire: z.number().int(),
+  publicKey: z.string(),
+  folder: z.string(),
+  resourceType: z.enum(["image", "video"]),
+  maxBytes: z.number().int(),
+});
+const OwnerListQuery = z.strictObject({ kycStatus: T.KycStatus.optional() });
+const KycDecisionBody = z.strictObject({
+  decision: z.enum(["verified", "rejected"]),
+  notes: z.string().max(2000).optional(),
+});
+const PayoutAccountPatch = z.strictObject({
+  businessName: z.string().min(1).max(200).optional(),
+  settlementBank: z.string().min(1).max(120).optional(),
+  accountNumber: z
+    .string()
+    .regex(/^[0-9]{10}$/)
+    .optional(),
+  percentageChargeBps: z.number().int().min(0).max(10000).optional(),
+  settlementSchedule: z.enum(["auto", "weekly", "monthly", "manual"]).optional(),
+});
 const UnitRow = z.strictObject({
   id: z.uuid(),
   propertyId: z.uuid(),
@@ -88,6 +138,7 @@ const UnitRow = z.strictObject({
   floor: z.number().int().nullable(),
   bedrooms: z.number().int().nullable(),
   bathrooms: z.number().int().nullable(),
+  toilets: z.number().int().nullable(),
   sizeSqm: z.number().nullable(),
   askingRentKobo: z.number().int().nullable(),
   serviceChargeKobo: z.number().int(),
@@ -99,12 +150,28 @@ const UnitCreate = z.strictObject({
   floor: z.number().int().optional(),
   bedrooms: z.number().int().min(0).optional(),
   bathrooms: z.number().int().min(0).optional(),
+  toilets: z.number().int().min(0).optional(),
   sizeSqm: z.number().positive().optional(),
   askingRentKobo: z.number().int().min(0).optional(),
   serviceChargeKobo: z.number().int().min(0).default(0),
   availableFrom: z.string().optional(),
   notes: z.string().max(1000).optional(),
 });
+const UnitPatchBody = z.strictObject({
+  id: z.uuid(),
+  code: z.string().min(1).max(40).optional(),
+  floor: z.number().int().nullable().optional(),
+  bedrooms: z.number().int().min(0).nullable().optional(),
+  bathrooms: z.number().int().min(0).nullable().optional(),
+  toilets: z.number().int().min(0).nullable().optional(),
+  sizeSqm: z.number().positive().nullable().optional(),
+  askingRentKobo: z.number().int().min(0).nullable().optional(),
+  serviceChargeKobo: z.number().int().min(0).optional(),
+  status: T.UnitStatus.optional(),
+  availableFrom: z.string().nullable().optional(),
+  notes: z.string().max(1000).nullable().optional(),
+});
+const UnitRemoveBody = z.strictObject({ ids: z.array(z.uuid()).min(1).max(100) });
 const ContractEventRow = z.strictObject({
   id: z.uuid(),
   contractId: z.uuid(),
@@ -134,7 +201,7 @@ const ContractPatch = z.strictObject({
   graceDays: z.number().int().min(0).max(90).nullable().optional(),
 });
 const OwnerPatch = z.strictObject({
-  legalName: z.string().min(1).max(200).nullable().optional(),
+  legalName: z.string().min(1).max(200).optional(),
   businessName: z.string().max(200).nullable().optional(),
   email: z.email().nullable().optional(),
   phoneE164: z.string().nullable().optional(),
@@ -263,7 +330,7 @@ export const ENDPOINTS: EndpointDef[] = [
     summary: "Search published listings",
     permission: null,
     idempotency: false,
-    request: { query: T.PropertyFilters },
+    request: { query: PropertyListQuery },
     response: T.pageOf(T.PropertyListing),
   },
   {
@@ -273,7 +340,7 @@ export const ENDPOINTS: EndpointDef[] = [
     summary: "Facet counts for the current filter",
     permission: null,
     idempotency: false,
-    request: { query: T.PropertyFilters },
+    request: { query: PropertyListQuery },
     response: FacetsResponse,
   },
   {
@@ -324,7 +391,7 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "property_submit",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(PropertyLifecycle),
   },
   {
     method: "post",
@@ -334,7 +401,7 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "property_withdraw",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(PropertyLifecycle),
   },
   {
     method: "post",
@@ -344,7 +411,7 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "property_publish",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(PropertyLifecycle),
   },
   {
     method: "post",
@@ -354,7 +421,7 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "property_publish",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(PropertyLifecycle),
   },
   {
     method: "get",
@@ -370,7 +437,7 @@ export const ENDPOINTS: EndpointDef[] = [
     method: "post",
     path: "/v1/properties/:id/media",
     operationId: "addPropertyMedia",
-    summary: "Attach a Cloudinary asset",
+    summary: "Attach an ImageKit asset",
     permission: "property_update_own",
     idempotency: false,
     request: { params: IdParam, body: T.PropertyMediaCreate },
@@ -378,22 +445,22 @@ export const ENDPOINTS: EndpointDef[] = [
   },
   {
     method: "patch",
-    path: "/v1/properties/:id/media",
+    path: "/v1/properties/:id/media/:mediaId",
     operationId: "patchPropertyMedia",
-    summary: "Edit media rows",
+    summary: "Edit a media row",
     permission: "property_update_own",
     idempotency: false,
-    request: { params: IdParam, body: T.PropertyMediaCreate },
-    response: MessageResponse,
+    request: { params: MediaParams, body: MediaPatch },
+    response: T.dataOf(T.PropertyMedia),
   },
   {
     method: "delete",
-    path: "/v1/properties/:id/media",
+    path: "/v1/properties/:id/media/:mediaId",
     operationId: "deletePropertyMedia",
-    summary: "Remove media rows",
+    summary: "Remove a media row",
     permission: "property_update_own",
     idempotency: false,
-    request: { params: IdParam },
+    request: { params: MediaParams },
     response: MessageResponse,
   },
   {
@@ -404,7 +471,18 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "property_update_own",
     idempotency: false,
     request: { params: IdParam, body: T.MediaReorder },
-    response: MessageResponse,
+    response: T.dataOf(z.array(T.PropertyMedia)),
+  },
+  {
+    method: "post",
+    path: "/v1/uploads/signature",
+    operationId: "createUploadSignature",
+    summary: "Sign a direct ImageKit upload",
+    permission: "property_update_own",
+    idempotency: false,
+    status: 200,
+    request: { body: UploadSignatureRequest },
+    response: UploadTicket,
   },
   {
     method: "get",
@@ -430,20 +508,20 @@ export const ENDPOINTS: EndpointDef[] = [
     method: "patch",
     path: "/v1/properties/:id/units",
     operationId: "patchUnits",
-    summary: "Edit units",
-    permission: "unit_create",
+    summary: "Edit a unit",
+    permission: "unit_update_own",
     idempotency: false,
-    request: { params: IdParam, body: UnitCreate },
-    response: MessageResponse,
+    request: { params: IdParam, body: UnitPatchBody },
+    response: T.dataOf(UnitRow),
   },
   {
     method: "delete",
     path: "/v1/properties/:id/units",
     operationId: "deleteUnits",
     summary: "Remove units",
-    permission: "unit_create",
+    permission: "unit_update_own",
     idempotency: false,
-    request: { params: IdParam },
+    request: { params: IdParam, body: UnitRemoveBody },
     response: MessageResponse,
   },
   {
@@ -484,7 +562,7 @@ export const ENDPOINTS: EndpointDef[] = [
     summary: "Owner directory (staff)",
     permission: "owner_read_any",
     idempotency: false,
-    request: {},
+    request: { query: OwnerListQuery },
     response: T.pageOf(T.Owner),
   },
   {
@@ -535,17 +613,17 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "owner_update_own",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(T.Owner),
   },
   {
     method: "post",
     path: "/v1/owners/:id/kyc/approve",
     operationId: "approveOwnerKyc",
-    summary: "Approve KYC (staff)",
+    summary: "Decide owner KYC (staff)",
     permission: "owner_kyc_approve",
     idempotency: false,
-    request: { params: IdParam },
-    response: MessageResponse,
+    request: { params: IdParam, body: KycDecisionBody },
+    response: T.dataOf(T.Owner),
   },
   {
     method: "post",
@@ -594,7 +672,7 @@ export const ENDPOINTS: EndpointDef[] = [
     summary: "Edit a settlement account",
     permission: "owner_update_own",
     idempotency: false,
-    request: { params: IdParam },
+    request: { params: IdParam, body: PayoutAccountPatch },
     response: T.dataOf(T.PayoutAccount),
   },
   {
@@ -615,7 +693,7 @@ export const ENDPOINTS: EndpointDef[] = [
     permission: "owner_update_own",
     idempotency: false,
     request: { params: IdParam },
-    response: MessageResponse,
+    response: T.dataOf(T.PayoutAccount),
   },
   // Contracts
   {

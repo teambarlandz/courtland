@@ -65,7 +65,7 @@ These are the version-16 behaviours that change how this app is written. Each on
 | `updateTag()` exists for read-your-writes in Server Actions | Payment-adjacent mutations use `updateTag`; content mutations use `revalidateTag`. |
 | Parallel routes require an explicit `default.ts` | No parallel routes are used today. If one is added, `default.ts` is mandatory or the build fails. |
 | `next/image` `qualities` defaults to `[75]` | Only request quality 75 or add it to the array. |
-| `images.remotePatterns` replaces `images.domains` | Cloudinary is the only allowed remote host. |
+| `images.remotePatterns` replaces `images.domains` | ImageKit is the only allowed remote host. |
 | `serverExternalPackages` is stable | Not needed; the app does not import the API code. |
 
 ### 3.2 Tailwind CSS v4 specifics
@@ -125,7 +125,7 @@ is that the back office looks like the product rather than a demo.
 | `pdf-lib` | `^1.17` | Merging, stamping and post-processing generated PDFs. |
 | `@react-email/components` | `^0.5` | Email templates. |
 | `resend` | `^6` | Transactional email. |
-| `cloudinary` | `^2` | Image and authenticated document delivery. |
+| `@imagekit/imagekit-js` | `^2` | Image and authenticated document delivery. |
 | `inngest` | `^3` | Durable workflows. |
 | `@sentry/node` | `^11` | Error tracking and tracing. Requires Node 22.12+. |
 | `supertest` | `^7` | Integration tests against the pure `app.ts`. |
@@ -161,7 +161,7 @@ exactly where this API is not going.
 | Supabase Postgres | `postgres` via Drizzle | Primary datastore | Direct connection from the API. RLS is the authorisation floor. |
 | Supabase Auth | `@supabase/supabase-js` | Identity | Phone OTP primary, email magic link secondary. |
 | Paystack | Raw `fetch` client in `apps/api/src/integrations/paystack/client.ts` | Payments | No official maintained Node SDK with subaccount support. The client is ~120 lines and typed by `packages/types/src/webhooks/paystack.ts`. |
-| Cloudinary | `cloudinary@2` | Media and documents | |
+| ImageKit | `@imagekit/imagekit-js@^2` | Media and documents | |
 | Resend | `resend@6` | Email | |
 | Twilio or MSG | `fetch` in `apps/api/src/integrations/sms/client.ts` | SMS and WhatsApp OTP | Behind Supabase's **Send SMS hook** so the provider can change without touching auth. See [`06-authentication.md § SMS provider`](./06-authentication.md#3-the-sms-provider-behind-a-hook). |
 | Inngest | `inngest@3` | Workflows | |

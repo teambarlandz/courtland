@@ -60,7 +60,7 @@ triggered; an untriggerable job fails the build.
 | 10 | `sms-delivery-report` | `notification.sms_sent` | — | Records the carrier status |
 | 11 | `email-bounce-handler` | Resend webhook | — | Marks the address undeliverable |
 | 12 | `reconcile-outbox` | cron | every 5 min | Drains `outbox_events` stuck past their SLA |
-| 13 | `media-orphan-cleanup` | cron | Sun 04:30 | Deletes Cloudinary assets with no `property_media` row |
+| 13 | `media-orphan-cleanup` | cron | Sun 04:30 | Deletes ImageKit assets with no `property_media` row |
 | 14 | `search-reindex` | cron | Sun 05:00 | Rebuilds `properties.search_document` |
 | 15 | `kyc-reminder` | cron | Mon 07:00 | Nudges owners with pending KYC |
 | 16 | `statement-generate` | `contract.monthly` | monthly, 1st 06:00 | Monthly statements for tenants and owners |
@@ -279,7 +279,7 @@ duplication safe.
 | `0 3 * * *` | `arrears-sweep` | Mark overdue, notify |
 | `15 3 * * *` | `contract-expiry` | Expiry notices |
 | `0 4 * * 0` | `document-cleanup` | Remove superseded drafts |
-| `0 4 * * 0` | `media-orphan-cleanup` | Remove orphan Cloudinary assets |
+| `0 4 * * 0` | `media-orphan-cleanup` | Remove orphan ImageKit assets |
 | `0 5 * * 0` | `search-reindex` | Rebuild search documents |
 | `0 6 * * 2` | `payout-run` | Weekly payout run |
 | `0 7 * * 1` | `kyc-reminder` | KYC nudges |

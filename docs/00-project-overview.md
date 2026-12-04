@@ -109,7 +109,7 @@ Reaches the back office at `/admin`.
                         │                               │            │
   Paystack ─────────────▶│              ◀───────────────┘            │
   Resend / SMS  ◀────────│               ▲                          │
-  Cloudinary   ◀────────▶│               │                          │
+  ImageKit   ◀────────▶│               │                          │
                         └───────────────┴──────────────────────────┘
                                         │
                               Inngest (workflows)

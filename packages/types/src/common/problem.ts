@@ -11,6 +11,7 @@ export const PROBLEM_CODES = {
   idempotency_key_reused: 409,
   idempotency_in_progress: 409,
   rate_limited: 429,
+  payload_too_large: 413,
   business_rule_violation: 422,
   payment_required: 402,
   provider_error: 502,

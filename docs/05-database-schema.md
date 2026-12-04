@@ -30,7 +30,7 @@ Read the conventions first; they explain most of the decisions.
 | `public` | All application tables and views | Yes, but RLS governs everything |
 | `private` | Helper functions that must not be callable over RPC | **No.** Excluded from exposed schemas |
 | `auth` | Supabase-managed identities | No, Supabase's business |
-| `storage` | Unused — Cloudinary holds files, not Supabase Storage | No |
+| `storage` | Unused — ImageKit holds files, not Supabase Storage | No |
 | `extensions` | `pgcrypto`, `pg_trgm`, `unaccent`, `citext` | No |
 
 Helper functions that read across tables during policy evaluation live in `private` and are
@@ -176,7 +176,7 @@ create type document_origin   as enum ('generated', 'uploaded');
 create type allocation_sale_status as enum ('proposed', 'allocated', 'paid_outright',
                                             'released', 'disputed', 'cancelled');
 
-create type webhook_provider  as enum ('paystack', 'cloudinary', 'resend');
+create type webhook_provider  as enum ('paystack', 'imagekit', 'resend');
 create type webhook_status    as enum ('received', 'processing', 'processed',
                                       'failed', 'ignored', 'replayed');
 
@@ -496,7 +496,7 @@ create index properties_search_trgm on public.properties
 create table public.property_media (
   id             uuid primary key default gen_random_uuid(),
   property_id    uuid not null references public.properties(id) on delete cascade,
-  public_id      text not null unique,             -- Cloudinary public id
+  public_id      text not null unique,             -- ImageKit public id
   kind           public.media_kind not null default 'image',
   sort_order     smallint not null default 0,
   alt_text       text not null,                    -- required: accessibility, not decoration

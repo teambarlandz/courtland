@@ -36,7 +36,7 @@ The system handles money and identity documents. Every control below follows fro
                     └────────────────────┘    └─────────────────────┘
                             │
                     ┌───────▼──────────────────────────────────────┐
-  Third parties      │  Paystack · Cloudinary · Resend · SMS · Inngest │
+  Third parties      │  Paystack · ImageKit · Resend · SMS · Inngest │
                     └──────────────────────────────────────────────┘
 ```
 
@@ -46,8 +46,8 @@ The system handles money and identity documents. Every control below follows fro
 | API → Postgres (user request) | Every query | RLS via `withRls`. No bypass |
 | API → Postgres (job) | Every job | `adminDb`. Restricted imports, audited |
 | Webhook → API | Paystack, Resend | HMAC signature verification before any processing |
-| API → third party | Paystack, Cloudinary, Resend | Secrets from env, never logged, outbound allowlist |
-| Client → Cloudinary | Direct upload | Signed upload ticket, folder-scoped, 1-hour expiry |
+| API → third party | Paystack, ImageKit, Resend | Secrets from env, never logged, outbound allowlist |
+| Client → ImageKit | Direct upload | Signed upload ticket, folder-scoped, 1-hour expiry |
 
 ## 3. Authentication security
 
@@ -115,7 +115,7 @@ without a database console.
 | Command injection | `execa` with argument arrays, never shell strings. No `exec`, no shell interpolation |
 | Template injection | Handlebars, which escapes by default. No `{{{ }}}` triple-stache in any template |
 | Header injection | Node rejects newlines in header values |
-| Path traversal | Cloudinary public_ids are validated against a server-chosen folder prefix. No user-controlled filesystem paths |
+| Path traversal | ImageKit public_ids are validated against a server-chosen folder prefix. No user-controlled filesystem paths |
 | Log injection | Structured JSON logging. User input is a JSON value, not a formatted string |
 | CSV injection | No CSV export in v1. If added, cells beginning with `=`, `+`, `-`, `@` are prefixed |
 
@@ -275,14 +275,14 @@ Written down so they are decisions rather than surprises.
 
 | Gap | Impact | Mitigation | Plan |
 |---|---|---|---|
-| No malware scanning on uploaded documents | A tenant could upload a malicious file that a staff member opens | Staff download through a signed URL and open in a browser, not a desktop client. Cloudinary's own scan applies to images | Add ClamAV scanning in Phase 15 if document uploads to staff machines become common |
+| No malware scanning on uploaded documents | A tenant could upload a malicious file that a staff member opens | Staff download through a signed URL and open in a browser, not a desktop client. ImageKit's own scan applies to images | Add ClamAV scanning in Phase 15 if document uploads to staff machines become common |
 | No document watermarking | A leaked agreement is not attributable | Every PDF carries a footer with the reference, the timestamp, and the recipient's reference | Accept. Not proportionate for this threat model |
 | Canvas signature is not cryptographic | A disputed signature needs another way to prove it | Stored artefact, timestamp, uploader identity, and audit row. The template states it is not a cryptographic signature | Accept for v1. Revisit if a signature is ever used in litigation |
 | `search_document` is a generated column refreshed by job | A new listing is unsearchable for up to a week | `search-reindex` runs weekly; a new publish triggers an immediate reindex | Solved in Phase 10 with the trigger |
 | No 2FA option other than phone | A lost phone means a lost account | Staff also have email magic link, which becomes the second factor | Accept |
 | Rate limit state is in-memory locally | A local run has no cross-instance limits | Local is a single instance by definition | Accept |
 | No anomaly detection on payments | Unusual patterns are found by a human, not a model | Reconciliation catches amount mismatches; a variance alert fires | Add threshold alerts in Phase 15 |
-| Third-party compromise | Resend, Cloudinary, Twilio, Inngest | Secrets scoped per provider; webhook signatures verified; the blast radius per provider is bounded | Accept |
+| Third-party compromise | Resend, ImageKit, Twilio, Inngest | Secrets scoped per provider; webhook signatures verified; the blast radius per provider is bounded | Accept |
 | No disaster recovery drill | Recovery time is theoretical | Documented restore procedure in the runbook | First drill in Phase 16 |
 
 ## 16. Staff security
@@ -320,7 +320,7 @@ Runbooks live in [`24-operations-runbooks.md`](./24-operations-runbooks.md). The
 |---|---|
 | Compromised admin account | Global sign-out, role revocation, `session_version` bump, audit review, key rotation |
 | Payment reconciliation variance | Halt payouts, identify the window, compare with Paystack, decide on refunds |
-| Ransomware or data exfiltration | Key rotation, database point-in-time restore, Cloudinary asset review, notification |
+| Ransomware or data exfiltration | Key rotation, database point-in-time restore, ImageKit asset review, notification |
 
 ## 18. Security testing
 

@@ -1,0 +1,3 @@
+# The repository is developed on Windows and Linux; every text file is stored
+# as LF so Biome sees the same bytes in both places.
+* text=auto eol=lf

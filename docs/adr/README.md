@@ -27,6 +27,7 @@ old one; the old file is kept, because the reasoning is what matters later.
 | [0018](./0018-pnpm-and-turborepo.md) | pnpm workspaces with Turborepo | Accepted | 2026-02-18 |
 | [0019](./0019-supabase-edge-function-webhook.md) | A Supabase Edge Function mirrors the Paystack webhook | Accepted | 2026-02-18 |
 | [0020](./0020-contract-state-machine.md) | Contracts follow an explicit state machine | Accepted | 2026-02-19 |
+| [0021](./0021-imagekit.md) | ImageKit for media and documents, with direct browser upload | Accepted (supersedes [ADR-0012](./0012-cloudinary.md)) | 2026-12-04 |
 
 ## Format
 

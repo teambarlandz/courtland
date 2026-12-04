@@ -17,6 +17,14 @@ export interface ReqAuth {
 
 export type AuthVerifier = (token: string) => Promise<ReqAuth>;
 
+// authenticate() guarantees req.auth, but Express types it as optional. Routes
+// behind `authenticate` use this helper instead of a non-null assertion so a
+// misassembled router fails closed with 401 rather than dereferencing undefined.
+export function currentAuth(req: Request): ReqAuth {
+  if (!req.auth) throw new UnauthenticatedError();
+  return req.auth;
+}
+
 declare global {
   namespace Express {
     interface Request {
@@ -55,6 +63,26 @@ export function authenticate(verifier: AuthVerifier) {
     const found = bearerOrCookie(req);
     if (!found || found.token.length === 0) {
       next(new UnauthenticatedError());
+      return;
+    }
+    try {
+      req.auth = await verifier(found.token);
+      req.authToken = found.token;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+// optionalAuthenticate: public reads still resolve the caller when a token is
+// present, so an owner can see their own drafts on the same endpoint. A
+// missing token is anonymous; a present-but-invalid token is still a 401.
+export function optionalAuthenticate(verifier: AuthVerifier) {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    const found = bearerOrCookie(req);
+    if (!found) {
+      next();
       return;
     }
     try {
@@ -114,6 +142,22 @@ export function requirePermission(permission: string) {
     }
     if (!req.auth.permissions.includes(permission)) {
       next(new ForbiddenError(`Requires permission: ${permission}`));
+      return;
+    }
+    next();
+  };
+}
+
+// Some catalogue rows accept "own or any" (docs/08 §10): the guard passes when
+// either permission is present, and the handler still narrows "own" by owner id.
+export function requireAnyPermission(permissions: readonly string[]) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.auth) {
+      next(new UnauthenticatedError());
+      return;
+    }
+    if (!permissions.some((permission) => req.auth?.permissions.includes(permission))) {
+      next(new ForbiddenError(`Requires one of: ${permissions.join(", ")}`));
       return;
     }
     next();

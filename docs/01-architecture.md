@@ -29,7 +29,7 @@ Courtland is four deployables and six managed services. Nothing else runs on our
                │        │        │
                ▼        ▼        ▼
         ┌──────────┐ ┌───────┐ ┌──────────────┐
-        │ Supabase │ │Paystack│ │ Cloudinary   │
+        │ Supabase │ │Paystack│ │ ImageKit   │
         │ Postgres │ │        │ │              │
         │ + Auth   │ └───────┘ └──────────────┘
         │ + Storage│     ▲          ▲
@@ -49,7 +49,7 @@ Courtland is four deployables and six managed services. Nothing else runs on our
 | C5 | Inngest | Managed | Inngest Cloud | Durable multi-step workflows triggered by domain events. |
 | C6 | Render Cron | Managed | Render | Schedules. Issues authenticated HTTP GETs to `apps/api`/ |
 | C7 | Paystack | Managed | Paystack | Card and transfer collection, subaccounts, splits, refunds. |
-| C8 | Cloudinary | Managed | Cloudinary | Listing imagery (public) and legal documents (authenticated)/ |
+| C8 | ImageKit | Managed | ImageKit | Listing imagery (public) and legal documents (authenticated)/ |
 | C9 | Resend + SMS provider | Managed | Resend, Twilio or MSG | Transactional email and SMS/WhatsApp delivery. |
 
 ### 2.1 Why an API at all
@@ -64,7 +64,7 @@ order of weight:
 2. **One authorization implementation.** C1 and C2 are two different frameworks with two different
    client stacks. If authorization lived in the frontend, they would drift immediately. RLS plus a
    single Express policy layer is testable once.
-3. **Secrets.** Paystack secret key, service role key, Cloudinary secret, Resend key, Inngest signing
+3. **Secrets.** Paystack secret key, service role key, ImageKit private key, Resend key, Inngest signing
    key. They must never be reachable from a browser bundle. C3 is the only place they exist.
 4. **Deployability.** Render gives C3 a long-lived process, a real Postgres connection, and cron. It is
    the right home for a stateful, integration-heavy service.
@@ -102,7 +102,7 @@ before any parsing of business logic:
 | Endpoint | Provider | Header | Algorithm |
 |---|---|---|---|
 | `POST /v1/webhooks/paystack` | Paystack | `x-paystack-signature` | HMAC-SHA512 of the raw body, keyed with the secret key |
-| `POST /v1/webhooks/cloudinary` | Cloudinary | `x-cld-signature`, `x-cld-timestamp` | HMAC-SHA of `timestamp + body`, keyed with the API secret, with a replay window check |
+| `POST /v1/webhooks/imagekit` | ImageKit | `x-imagekit-signature`, `x-imagekit-timestamp` | HMAC-SHA256 of the signed payload, keyed with the webhook secret, with a replay window check |
 | `POST /v1/webhooks/resend` | Resend | `svix-id`, `svix-signature`, `svix-timestamp` | Svix HMAC-SHA256 over `svix-id.svix-timestamp.body` |
 
 Every webhook is persisted to `webhook_events` before processing and marked `processed` or `failed`
@@ -155,7 +155,7 @@ place.
      b. mark intent succeeded, insert payments_ledger
      c. insert ledger_allocations (fee + principal)
      d. decrement contracts.outstanding_kobo
-     e. generate receipt PDF → Cloudinary authenticated asset → documents row
+     e. generate receipt PDF → ImageKit authenticated asset → documents row
      f. enqueue the receipt notice
      g. mark webhook_events processed
 9. Tenant's portal polls / revalidates and sees the receipt.
@@ -215,7 +215,7 @@ by seconds rather than by a whole schedule period. The full catalogue is
 
 ## 6. Deployment topology
 
-| Environment | C1 web | C2 admin | C3 api | Supabase | Paystack | Cloudinary | Resend |
+| Environment | C1 web | C2 admin | C3 api | Supabase | Paystack | ImageKit | Resend |
 |---|---|---|---|---|---|---|---|
 | `local` | `next dev` :3000 | `vite dev` :5173 | `tsx watch` :4000 | Supabase CLI local stack :55432 | Test mode | Dev cloud | Test domain |
 | `staging` | Vercel project `courtland-staging` | Vercel project `courtland-admin-staging` | Render web service `courtland-api-staging` + cron | Supabase project `courtland-staging` | Test mode | Dev cloud, `courtland-staging` folder | `staging.courtland.ng` |

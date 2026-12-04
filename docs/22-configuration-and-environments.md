@@ -13,7 +13,7 @@ A variable that is not in this document does not exist; a variable that is not i
 | Admin | `localhost:5173` | Vercel preview | Vercel production |
 | SMS | `mock` | Real, test numbers | Real |
 | Paystack | `mock` | Test keys | Live keys |
-| Cloudinary | Dedicated dev cloud | Staging cloud | Production cloud |
+| ImageKit | Dedicated dev cloud | Staging cloud | Production cloud |
 | Resend | `mock` or test domain | Staging domain | `courtland.com.ng` |
 | Inngest | In-memory driver | Dev branch | Production branch |
 | Payments move real money | No | No | Yes |
@@ -26,7 +26,7 @@ should not be the production one.
 
 | Category | Who can read | Examples |
 |---|---|---|
-| `NEXT_PUBLIC_*` | The browser | Supabase URL and anon key, Cloudinary cloud name |
+| `NEXT_PUBLIC_*` | The browser | Supabase URL and anon key, ImageKit public key |
 | Server-only | The server only | Service role key, Paystack secret, database password |
 | Build-time | Baked into the bundle | Vercel build args, feature flags for the build |
 
@@ -71,9 +71,9 @@ const schema = z.object({
   PAYSTACK_PAYMENT_LAG_DAYS:  z.coerce.number().int().default(3),
   PAYSTACK_SUBACCOUNT_PREFIX: z.string().default('courtland'),
 
-  CLOUDINARY_CLOUD_NAME:      z.string().min(1),
-  CLOUDINARY_API_KEY:         z.string().min(1),
-  CLOUDINARY_API_SECRET:      z.string().min(1),
+  IMAGEKIT_URL_ENDPOINT:   z.string().min(1),
+  IMAGEKIT_PRIVATE_KEY:    z.string().min(1),
+  IMAGEKIT_PUBLIC_KEY:     z.string().min(1),
 
   SMS_PROVIDER:   z.enum(['mock', 'termii', 'msg', 'twilio', 'sendchamp']).default('mock'),
   SMS_SENDER_ID:  z.string().default('Courtland'),
@@ -164,14 +164,13 @@ end in the registrable domain of `APP_URL`.
 | `PAYSTACK_PAYMENT_LAG_DAYS` | server | `3`. The payout lag |
 | `PAYSTACK_SUBACCOUNT_PREFIX` | server | `tenant`. The split code prefix |
 
-### 4.4 Cloudinary
+### 4.4 ImageKit
 
 | Variable | Scope | Notes |
 |---|---|---|
-| `CLOUDINARY_CLOUD_NAME` | server, `NEXT_PUBLIC_` | |
-| `CLOUDINARY_API_KEY` | server only | Public by design, but not needed in the browser |
-| `CLOUDINARY_API_SECRET` | server only | Signs upload tickets. Never client-visible |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | browser | The loader only needs the name |
+| `IMAGEKIT_URL_ENDPOINT` | server | `https://api.imagekit.io/v1`. Upload endpoint root |
+| `IMAGEKIT_PRIVATE_KEY` | server only | Signs upload tickets. Never client-visible |
+| `IMAGEKIT_PUBLIC_KEY` | server, browser-safe | Public by design; identifies the account on the client side |
 
 ### 4.5 SMS
 
@@ -281,7 +280,7 @@ thread. When a secret is pasted anywhere it should not be, it is rotated the sam
 |---|---|---|
 | Paystack secret | Quarterly | Update Render, redeploy, verify a webhook |
 | Supabase service role | Quarterly | Regenerate in the dashboard, update Render, redeploy |
-| Cloudinary API secret | Quarterly | Regenerate, update, redeploy. Old upload tickets expire in 1 h anyway |
+| ImageKit private key | Quarterly | Regenerate, update, redeploy. Old upload tickets expire in 40 min anyway |
 | Resend API key | Quarterly | Create a new key, update, revoke the old one |
 | SMS provider keys | Quarterly | Per provider |
 | Inngest signing key | On suspicion | Regenerate; running jobs re-register |

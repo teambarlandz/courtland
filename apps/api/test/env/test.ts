@@ -15,10 +15,9 @@ const BASE = {
   PAYSTACK_SECRET_KEY: "sk_test_x",
   PAYSTACK_PUBLIC_KEY: "pk_test_x",
   PAYSTACK_WEBHOOK_SECRET: "whsec",
-  CLOUDINARY_CLOUD_NAME: "demo",
-  CLOUDINARY_API_KEY: "key",
-  CLOUDINARY_API_SECRET: "secret",
-  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
+  IMAGEKIT_URL_ENDPOINT: "https://api.imagekit.io/v1",
+  IMAGEKIT_PRIVATE_KEY: "private_key",
+  IMAGEKIT_PUBLIC_KEY: "pub_key",
   SMS_HOOK_SECRET: "hook",
   RESEND_API_KEY: "re_x",
   RESEND_FROM: "notifications@courtland.com.ng",
@@ -35,6 +34,16 @@ describe("env", () => {
     expect(env.PORT).toBe(4000);
     expect(env.SMS_PROVIDER).toBe("mock");
     expect(env.NEXT_PUBLIC_ENABLE_SAVED_SEARCH_ALERTS).toBe(true);
+  });
+
+  it("ignores unrelated process environment keys", () => {
+    const env = loadEnv({
+      ...BASE,
+      PATH: "C:\\Windows\\System32",
+      APPDATA: "C:\\Users\\test\\AppData\\Roaming",
+      COMPUTERNAME: "TESTBOX",
+    });
+    expect(env.NODE_ENV).toBe("test");
   });
 
   it("fails fast on a missing required variable", () => {

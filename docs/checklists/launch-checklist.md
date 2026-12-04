@@ -113,8 +113,8 @@ No launch without all eight.
 | 5.9 | Custom domains: `courtland.com.ng`, `admin.courtland.com.ng` | ☐ |
 | 5.10 | SSL certificates issued and auto-renewing | ☐ |
 | 5.11 | `TZ=Africa/Lagos` set on every service that computes dates | ☐ |
-| 5.12 | Cloudinary production account with the named transformations created | ☐ |
-| 5.13 | Cloudinary storage and bandwidth at a safe level of the plan | ☐ |
+| 5.12 | ImageKit production account with the named transformations created | ☐ |
+| 5.13 | ImageKit storage and bandwidth at a safe level of the plan | ☐ |
 | 5.14 | Resend domain verified, SPF, DKIM, and DMARC published | ☐ |
 | 5.15 | DMARC at `p=quarantine` with a reporting address, moving to `p=reject` after a week | ☐ |
 | 5.16 | Inngest production branch created, signing key rotated | ☐ |
@@ -204,7 +204,7 @@ No launch without all eight.
 | 9.8 | Database backup verified by restore, not by the presence of a backup | ☐ |
 | 9.9 | Data export for a data subject tested end to end | ☐ |
 | 9.10 | Erasure tested: the profile is anonymised, the financial records are retained | ☐ |
-| 9.11 | Data deletion from Cloudinary and the SMS provider on erasure, where required | ☐ |
+| 9.11 | Data deletion from ImageKit and the SMS provider on erasure, where required | ☐ |
 
 ## 10. People
 

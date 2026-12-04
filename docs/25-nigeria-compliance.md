@@ -178,7 +178,7 @@ moved need to be exercisable by someone acting on their behalf.
 | Situation | Handling |
 |---|---|
 | Supabase, US or EU region | A transfer outside Nigeria **[confirm]** whether the NDPA requires a specific safeguard or notification, and whether an adequacy determination applies |
-| Resend, Cloudinary, Inngest, Twilio | Processors outside Nigeria |
+| Resend, ImageKit, Inngest, Twilio | Processors outside Nigeria |
 | Paystack | Nigerian |
 
 If a safeguard is required, the mechanism is standard contractual clauses plus a transfer impact assessment

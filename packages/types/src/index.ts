@@ -42,6 +42,6 @@ export * from "./property/update.ts";
 export * from "./ticket/cost.ts";
 export * from "./ticket/ticket.ts";
 export * from "./ticket/update.ts";
-export * from "./webhooks/cloudinary.ts";
+export * from "./webhooks/imagekit.ts";
 export * from "./webhooks/paystack.ts";
 export * from "./webhooks/resend.ts";

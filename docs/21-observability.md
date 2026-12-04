@@ -104,7 +104,7 @@ req_01J9X4M2K7                          API
 └── outbox: payment.succeeded
     └── inngest: generate-receipt
         ├── span: render pdf            1.8 s
-        ├── span: upload cloudinary     640 ms
+        ├── span: upload imagekit     640 ms
         └── span: send email            210 ms
 ```
 
@@ -119,7 +119,7 @@ it are two unrelated objects in two unrelated tools.
 | `db.query` | Drizzle query hook | Statement kind, not the SQL text |
 | `db.slow` | Same, over 200 ms | Includes the query kind and the table |
 | `paystack.api` | Provider client | Endpoint, status, duration. Never the secret |
-| `cloudinary.upload` | Media client | Public id, bytes, duration |
+| `imagekit.upload` | Media client | Public id, bytes, duration |
 | `pdf.render` | `packages/pdf` | Template, pages, duration |
 | `inngest.step` | Inngest | Automatic |
 | `redis.get` / `redis.set` | Cache | Key prefix, hit or miss |
@@ -201,7 +201,7 @@ seconds.
 | `kyc_pending_count` | > 50 | Onboarding is blocked |
 | `properties_in_review_count` | > 25 | Staff are behind |
 | `notifications_sms_delivery_rate` | < 80% over 1 h | Provider problem |
-| `storage_used_bytes` | > 80% of plan | Cloudinary |
+| `storage_used_bytes` | > 80% of plan | ImageKit |
 
 The first two in that list are the ones that page someone. The rest are on a dashboard that gets looked at
 in the morning.
@@ -219,7 +219,7 @@ Payments          settled today, failed, failure reasons, delivery channels
 Payouts           pending runs, pending approval, transfers in flight, stuck
 Reconciliation    last run, exceptions, variance amount
 Notifications     sent by channel, delivery rate, bounce rate
-Providers         Paystack latency, Cloudinary latency, Resend latency, SMS latency
+Providers         Paystack latency, ImageKit latency, Resend latency, SMS latency
 ```
 
 ### 6.2 Business

@@ -127,7 +127,7 @@ wrappers are ours.
 | `ImageWithFallback` | Blurhash placeholder, then the transformed image, then an error state |
 | `PropertyCard` | Cover photo, price, location, badges. The most-used component in the product |
 | `UnitPicker` | Units within a property, with availability |
-| `FileDropzone` | Direct-to-Cloudinary upload with progress |
+| `FileDropzone` | Direct-to-ImageKit upload with progress |
 | `EmptyState` | Icon, title, description, one action |
 | `Skeleton` | Matches the layout of what it replaces, to avoid shift |
 | `ErrorBoundary` | Per route, with a retry that remounts |

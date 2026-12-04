@@ -18,7 +18,7 @@ courtland/
 │   ├── emails/                  Handlebars email + SMS templates
 │   ├── pdf/                     Handlebars templates + PDFKit renderer for legal documents
 │   ├── logger/                  The one Pino logger, with the redaction list
-│   └── media/                   Cloudinary client, upload rules, URL transforms
+│   └── media/                   ImageKit client, upload rules, URL transforms
 ├── supabase/
 │   ├── migrations/              Authoritative SQL. Applied in filename order.
 │   ├── tests/                   pgTAP tests, one file per bounded area
@@ -43,7 +43,7 @@ Next.js 16 with the App Router, React 19.2, Turbopack, Tailwind CSS v4, Framer M
 
 ```
 apps/web/
-├── next.config.ts               Build Adapters, image remotePatterns for Cloudinary, typedRoutes
+├── next.config.ts               Build Adapters, image remotePatterns for ImageKit, typedRoutes
 ├── proxy.ts                     Edge middleware: session refresh + route protection for portals
 ├── postcss/config.mjs           @tailwindcss/postcss only
 ├── e2e/                         Playwright specs
@@ -188,7 +188,7 @@ apps/api/
     │   ├── owners.ts            Owner registration, assets, financials, payouts
     │   ├── payments.ts          Intent creation, initialise, verify, status, receipt
     │   ├── documents.ts         Library, download URL, release
-    │   ├── uploads.ts           Cloudinary signature issuing
+    │   ├── uploads.ts           ImageKit signature issuing
     │   ├── admin/
     │   │   ├── index.ts
     │   │   ├── properties.ts    CRUD + publish + withdraw + media
@@ -207,7 +207,7 @@ apps/api/
     │   ├── webhooks/
     │   │   ├── index.ts
     │   │   ├── paystack.ts      Signature verify, persist, enqueue
-    │   │   ├── cloudinary.ts
+    │   │   ├── imagekit.ts
     │   │   └── resend.ts        Delivery status → notice status
     │   ├── internal/
     │   │   ├── index.ts         /internal, cron-secret guarded
@@ -227,7 +227,7 @@ apps/api/
     │   └── audit/                service.ts
     ├── integrations/
     │   ├── paystack/             client.ts, subaccounts.ts, splits.ts, webhooks.ts, refunds.ts, verify.ts
-    │   ├── cloudinary/           client.ts, sign.ts, documents.ts, images.ts
+    │   ├── imagekit/           client.ts, sign.ts, images.ts
     │   ├── resend/               client.ts, send.ts, webhooks.ts
     │   ├── sms/                  client.ts, send.ts, providers.
     │   ├── supabase/             client.ts (anon), admin.ts (service role)
@@ -304,7 +304,7 @@ packages/types/
 ├── dispute/ dispute.ts
 ├── admin/   dashboard.ts, clientFilters.ts, users.ts, audit.ts
 ├── permissions/ roles.ts, matrix.ts, slug.ts
-└── webhooks/ paystack.ts, cloudinary.ts, resend.ts
+└── webhooks/ paystack.ts, imagekit.ts, resend.ts
 ```
 
 `packages/types/src/permissions/matrix.ts` holds the canonical role→permission list. A SQL migration
@@ -456,13 +456,13 @@ construct a logger, which is what makes the redaction list a guarantee rather th
 ```
 packages/media/src/
 ├── index.ts
-├── cloudinary.ts               The configured client, upload and destroy signatures
+├── imagekit.ts               The configured client, upload and destroy signatures
 ├── upload.ts                    validateUpload(): mime, extension, size, dimension and count rules
 ├── url.ts                      signedUrl(), deliveryUrl(), responsive srcset from one transform set
 └── transforms.ts                The named transforms (thumb, card, hero, document) with their params
 ```
 
-Browser-safe: no service credentials. The server-only Cloudinary secret is read by `apps/api`, which
+Browser-safe: no service credentials. The server-only ImageKit secret is read by `apps/api`, which
 requests a signed upload from this package's client, and by nothing in the browser.
 ## 6. `supabase/`
 
