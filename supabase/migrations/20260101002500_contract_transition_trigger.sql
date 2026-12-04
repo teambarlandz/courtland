@@ -35,3 +35,7 @@ create trigger contracts_assert_transition
   execute function private.assert_contract_transition();
 
 grant execute on function private.assert_contract_transition() to authenticated, service_role;
+
+-- Down: drop trigger contracts_assert_transition on public.contracts;
+--       drop function private.assert_contract_transition();
+--       (does not restore any status changes made while the trigger was active)
